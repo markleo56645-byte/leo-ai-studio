@@ -1,27 +1,49 @@
-# Leo AI Studio
+# Leo AI Studio v5
 
-AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its own Next.js website (like PremKotha website), for making Chinese/Korean-style short dramas.
+AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
+own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-## Run
+v5 is a from-scratch rebuild following the Frameo/Manto method. Mark rejected v4's video
+quality (walking/collision looked wrong), so v5 rebuilds the whole workflow around
+production discipline instead of a single prompt.
+
+## Workflow (Manto-style, 6 tabs)
+1. **Brief** — story in plain words, format, language (Chinese first → Bengali dub),
+   aspect, hook (first 5s), look/style memory, story notes. One click breaks the brief
+   into a storyboard (memory is kept).
+2. **Production Memory** — character reference sheets (full-body + face close-up + back
+   view, wardrobe, signature prop, voice, reference image, lock toggle) and location
+   memory (description + light direction, lock). Seeded locations include mother's
+   separate room and heroine's separate room.
+3. **Storyboard + First Frame** — one action per shot; only the characters ticked for a
+   shot enter its prompt; camera preset directed separately from the body; movement/
+   walking lock, continuity lock, sound, seconds, cliffhanger flag. **First frame must
+   be approved before video** (copy first-frame prompt → generate still → approve/redo).
+   Then copy the video prompt (character/location/continuity/movement/collision locks +
+   negative list), mark generated, **approve shot or redo only that shot** (take counter).
+4. **Model Routing** — auto route per shot need (dialogue→Kling 4, motion→Seedance 2.5,
+   draft→Seedance Mini, edit→Wan 3.0, 4K→Seedance 2.0, animation→Happy Horse) with
+   manual override and credit estimate. 13 video + 11 image + 3 audio models listed.
+5. **QC / Final Checks** — auto score: missing brief/hook/dialogue locks, first frame not
+   approved, walking without slow/natural note, sudden/jump/collision without approach,
+   needless running, mother+daughter same room, sudden location jump without transition,
+   shot >10s, missing cliffhanger, reference/voice missing, locks off.
+6. **Timeline & Export** — clips in order with status, total seconds/credits, copy all
+   prompts, JSON export/import. Project auto-saves in localStorage (`leo-ai-studio-v5`).
+
+Seeded with Mark's test scene (Shanghai hotel lobby, old photograph, 4 shots) so it can
+be tested immediately.
+
+## Run / deploy
 ```bash
-npm install
-npm run build
-npm start
+npm install && npm run build && npm start
 ```
-Dev: `npm run dev` → http://localhost:3000
+Render: `render.yaml` included (free Node web service, auto-deploy on commit).
+`/api/health` → `{ ok, version: "5.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
 
-## Deploy (Render)
-`render.yaml` included. Push to GitHub, create Render Web Service from repo, free plan. No secrets needed for v1.
-
-## What's inside (v1)
-- **গল্প/স্ক্রিপ্ট** — series title, story, episode script; hook/cliffhanger rules
-- **Character Bible** — per-character look/wardrobe/voice/language lock (add/edit/delete)
-- **Shot List** — episode, scene, action/walking, dialogue, camera, seconds, model, status
-- **Prompt Manager** — ready English video prompt per shot (copy button), character lock baked in
-- **Model Router** — 13 video models (Seedance 2.5/2.0/Fast/Mini, Kling 4, Wan 3.0/Prime, Gemini Omni 1.1 Flash, MiniMax H3/H3 Max, Happy Horse 1.1, Grok Imagine Video 1.5, FLUX 3 Max), 11 image models (GPT Image 2.5/2.6 Sunburst/Flare, Nano Banana Pro/2.1/2 Lite, Seedream 5.0 Pro/Flash, Seedream 5 Lite, Grok Imagine Image 2.0), voice/music (ElevenLabs, Seed Audio, Lyria); auto route suggestion per shot + credit estimate
-- **Timeline/Edit** — clips in order, reorder, total duration, editing continuity rules
-- **Voice/Dubbing/Subtitle** — per-character voices, Chinese-first → Bengali lip-sync dubbing plan, subtitle lines with timing
-- Project saves in browser (localStorage) + JSON export. `/api/health` endpoint.
-
-## Honest limits (v1)
-This is the production **agent/studio** (like Frameo/Manto): it plans, locks characters, writes prompts, routes models, edits timeline. It does not itself generate video — generation runs on the external models above. v1 has no API keys wired, so prompts are copied into the model (e.g. Google Flow/Kling/Dreamina); wiring paid/free APIs is the next step when Mark approves accounts/keys. Model names/prices must be re-verified before paying any provider.
+## Honest limits
+Like Frameo/Manto, Leo AI Studio is the production **agent layer**: it plans, remembers,
+writes prompts, routes models and QCs. It does not itself generate video — external
+models (Seedance/Kling/Wan/Google Flow…) do. No API keys are wired yet, so prompts are
+copied into the model; wiring APIs needs Mark's approval for accounts/keys/money.
+Model names/prices must be re-verified before paying any provider.
