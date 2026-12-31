@@ -1,5 +1,5 @@
 "use client";
-/* Leo AI Studio v9 — VidoGrid (Veo 3.1 Lite, দিনে ৫টা ফ্রি) যোগ; v8-এর Mark's 10 quality gates plus 6 added gates enforced
+/* Leo SI Studio v10 — সব নির্দেশ ওয়েবসাইটে পরিষ্কার বাংলায় (How it works); VidoGrid (Veo 3.1 Lite, দিনে ৫টা ফ্রি) যোগ; v8-এর Mark's 10 quality gates plus 6 added gates enforced
    (full-frame start / clear 3/4 face / expression change / natural hands-body /
    camera push-in close-up / dialogue timing + reaction / hook-cliffhanger ending),
    mobile overflow fixed, rebuilt from scratch following the Frameo/Manto method:
@@ -367,7 +367,7 @@ export default function Page() {
   function exportJSON() {
     const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "leo-ai-studio-v9-project.json"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "leo-ai-studio-v10-project.json"; a.click(); URL.revokeObjectURL(a.href);
   }
   function importJSON(f: File) {
     f.text().then((t) => { try { setP(normalize(JSON.parse(t))); } catch {} });
@@ -375,12 +375,12 @@ export default function Page() {
 
   return (
     <div>
-      <div className="announce">Leo AI Studio v9 · VidoGrid ফ্রি (দিনে ৫টা) · ১০+৬ = ১৬টা quality gate · Brief → Memory → Storyboard → First Frame → QC</div>
+      <div className="announce">Leo SI Studio v10 · সব নির্দেশ নিচে পরিষ্কার বাংলায় · VidoGrid ফ্রি (দিনে ৫টা) · ১৬টা শর্ত</div>
       <header>
-        <div><div className="logo">Leo <b>AI Studio</b></div><div className="sub">Byte Dynamics · AI film &amp; short-drama production agent</div></div>
+        <div><div className="logo">Leo <b>SI Studio</b></div><div className="sub">SI = Super Intelligence · Byte Dynamics · short-drama production agent</div></div>
         <div className="header-actions">
           <span className="badge">QC {qcScore}%</span><span className="badge">{approved}/{p.shots.length} shot approved</span>
-          <a href="#studio"><button className="pill btn-primary">Studio খোলো</button></a>
+          <a href="#instructions"><button className="pill btn-ghost">📋 নির্দেশ</button></a><a href="#studio"><button className="pill btn-primary">Studio খোলো</button></a>
         </div>
       </header>
 
@@ -402,6 +402,46 @@ export default function Page() {
           <div className="frame" key={t} style={{ background: `linear-gradient(160deg, ${bg}, #0d0f09)` }}>{t}<small>{d}</small></div>
         ))}
       </div>
+
+
+      <section className="section" id="instructions">
+        <div className="eyebrow">নির্দেশ · How it works</div>
+        <h2>কী করতে হবে — ধাপে ধাপে, সহজ বাংলায়</h2>
+        <p><strong>Leo SI Studio</strong> — SI মানে Super Intelligence। প্রতিটা ভিডিও ঠিক এই নিয়মে হবে। কোনো ধাপ বাদ দেওয়া যাবে না। গল্পে ভুল থাকলে বা prompt ঠিকমতো ready না হলে ভিডিও ভালো হবে না — তাই আগে check, তারপর ভিডিও।</p>
+        <div className="grid3">
+          {[
+            ["ধাপ ১ · গল্প (ChatGPT → LEO check)", "ChatGPT গল্প, সংলাপ আর master prompt লিখবে। LEO সেটা check করে ভুল ঠিক করবে — গল্পের আগের-পরের মিল, চরিত্র/পোশাক/জায়গা lock, এক clip-এ একটা কাজ, ছোট সংলাপ। LEO check না হলে ভিডিও শুরু হবে না।"],
+            ["ধাপ ২ · আলাদা ছবি (Google Flow)", "ভিডিওর আগে Google Flow দিয়ে প্রতি চরিত্রের আলাদা ছবি বানাতে হবে, আর দৃশ্যের (first frame) ছবিও। পরে যে চরিত্র যখন আসবে, তার ওই ছবি ধরেই ভিডিও হবে, যাতে মুখ বদলে না যায়। প্রথম ছবি approve না হলে ভিডিওর prompt দেওয়া হবে না।"],
+            ["ধাপ ৩ · ১৬টা শর্ত check", "নিচের ১৬টা শর্তের প্রতিটা মানতে হবে। QC অংশে প্রতিটা শর্তের check দেখা যাবে — কোনোটা বাদ গেলে সেখানে 🛑/⚠ দেখাবে, ঠিক না করে এগোনো যাবে না।"],
+            ["ধাপ ৪ · ভিডিও (VidoGrid)", "VidoGrid দিয়ে ভিডিও বানাতে হবে — দিনে ৫টা ফ্রি, প্রতি clip 8 সেকেন্ড, 720p, 9:16। দৃশ্যের ছবিটা first frame হিসেবে দিতে হবে। একটা clip একবারই বানানো হবে, অনুমতি ছাড়া আবার নয়।"],
+            ["ধাপ ৫ · জোড়া + দুই ভাষা save", "Clip গুলো মসৃণভাবে জোড়া দিতে হবে, দরকারি জায়গায় হালকা music আর দরকারি শব্দ। আগে চীনা ভাষায়, পরে বাংলা dub — দুটো version-ই save করে রাখতে হবে।"],
+            ["ধাপ ৬ · আগে sample, তারপর series", "আগে ছোট sample বানিয়ে Mark-কে দেখাতে হবে। Mark ঠিক বললেই পুরো series। কোনো অংশ ভুল হলে শুধু ওই clip আবার বানাতে হবে, পুরো ভিডিও নয়।"],
+          ].map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}
+        </div>
+        <h2 style={{ marginTop: 40 }}>১৬টা শর্ত — পুরো তালিকা</h2>
+        <p>প্রথম ১০টা Mark-এর শর্ত, পরের ৬টা টেস্ট clip দেখে যোগ করা। সবগুলোই মানতে হবে।</p>
+        <div className="grid3">
+          {[
+            "১. গল্পের আগের-পরের মিল থাকবে, কারণ ছাড়া হঠাৎ ঘটনা নয়, প্রতি episode-এর শেষে cliffhanger।",
+            "২. প্রতি চরিত্রের একই মুখ, চুল, পোশাক আর কণ্ঠ প্রতি clip-এ।",
+            "৩. Prompt-এ পরিষ্কার লেখা থাকবে: এক clip-এ একটা কাজ, কে কোথায় আছে, সংলাপ, camera কেমন নড়বে।",
+            "৪. ভিডিওর আগে প্রথম ছবি (first frame) approve করতে হবে।",
+            "৫. হাঁটা ধীরে আর স্বাভাবিক — হঠাৎ সামনে আসা, লাফ, ছিটকে পড়া নয়। কাছে আসা পুরোটা দেখাতে হবে।",
+            "৬. সংলাপ ছোট, ঠোঁটের মিল (lip-sync), প্রতি চরিত্রের নিজের মানুষের মতো কণ্ঠ।",
+            "৭. জায়গা, আলো আর পোশাক হঠাৎ বদলাবে না; এক জায়গা থেকে অন্য জায়গায় যাওয়া দেখাতে হবে।",
+            "৮. Edit মসৃণ, music শুধু দরকারি জায়গায় হালকা, দরকারি শব্দ থাকবে।",
+            "৯. শেষে QC check — ভুল হলে শুধু ওই clip আবার, পুরো ভিডিও নয়।",
+            "১০. কাজ শুরুর আগে credit পরিকল্পনা check — মাঝপথে আটকাবে না।",
+            "১১. দুজন শুরু থেকেই পুরো frame-এ থাকবে, কিনারায় কাটা নয়।",
+            "১২. মুখ পরিষ্কার দেখা যাবে (3/4 angle), expression বদলাবে।",
+            "১৩. হাত আর শরীর স্বাভাবিক, শক্ত হয়ে থাকবে না।",
+            "১৪. Camera ধীরে কাছে গিয়ে emotional close-up।",
+            "১৫. সংলাপ ঠিক সময়ে, তারপর অন্য জনের reaction।",
+            "১৬. শেষে গল্পের hook বা cliffhanger — উত্তর ছাড়া cut।",
+          ].map((t) => <div className="card" key={t}><p style={{ margin: 0 }}>{t}</p></div>)}
+        </div>
+        <p><small>মনে রাখো: Leo SI Studio নিজে ভিডিও বানায় না — গল্প সাজায়, ছবি/prompt ready করে, শর্ত check করে; ভিডিও বানায় বাইরের model (VidoGrid/Google Flow)। ছবি বানানো হবে Google Flow দিয়ে।</small></p>
+      </section>
 
       <nav className="studio-nav" id="studio">
         {TABS.map((t) => <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}
@@ -699,17 +739,17 @@ export default function Page() {
             .map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}
         </div>
         <h2 style={{ marginTop: 40 }}>সৎ কথা</h2>
-        <p>Frameo/Manto-র মতোই Leo AI Studio হলো production agent — গল্প সাজায়, memory ধরে রাখে, prompt বানায়, model বেছে দেয়, QC করে। ভিডিও নিজে বানায় বাইরের model (VidoGrid/Seedance/Kling/Wan/Google Flow)। এখন API key বসানো নেই, তাই prompt copy করে বাইরের model-এ দিতে হয় — Leo নিজে video generate করে না; Mark অনুমতি দিলে API বসিয়ে সরাসরি generate হবে। Model-এর নাম/দাম টাকা দেওয়ার আগে আবার যাচাই করতে হবে।</p>
+        <p>Frameo/Manto-র মতোই Leo SI Studio হলো production agent — গল্প সাজায়, memory ধরে রাখে, prompt বানায়, model বেছে দেয়, QC করে। ভিডিও নিজে বানায় বাইরের model (VidoGrid/Seedance/Kling/Wan/Google Flow)। এখন API key বসানো নেই, তাই prompt copy করে বাইরের model-এ দিতে হয় — Leo নিজে video generate করে না; Mark অনুমতি দিলে API বসিয়ে সরাসরি generate হবে। Model-এর নাম/দাম টাকা দেওয়ার আগে আবার যাচাই করতে হবে।</p>
       </section>
 
       <footer>
         <div className="footgrid">
-          <div><h4>Leo AI Studio v9</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
+          <div><h4>Leo SI Studio v10</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
           <div><h4>Workflow</h4><p>Brief<br />Production Memory<br />Storyboard<br />First Frame<br />Model Routing<br />QC</p></div>
           <div><h4>Models</h4><p>{VIDEO_MODELS.length} video · {IMAGE_MODELS.length} image · {AUDIO_MODELS.length} audio</p></div>
           <div><h4>Language</h4><p>Chinese first<br />Bengali dub<br />Hindi পরে</p></div>
         </div>
-        <p>Leo AI Studio v9 · {p.shots.length} shots · QC {qcScore}%</p>
+        <p>Leo SI Studio v10 · {p.shots.length} shots · QC {qcScore}%</p>
       </footer>
 
       <div className="sticky-prompt">
