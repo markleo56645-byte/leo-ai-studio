@@ -1,4 +1,4 @@
-/* Leo AI Studio v6 — mobile overflow fix.
+/* Leo AI Studio v7 — quality gates + mobile overflow fix.
    Rules: page never scrolls sideways. Everything fits phone width,
    long words/options wrap or shrink, no fixed minimum wider than screen. */
 *{box-sizing:border-box}
@@ -126,3 +126,6 @@ input[type=checkbox]{accent-color:#7566ff;width:auto;flex:none}
   main{padding:12px}
   .card{padding:12px}
 }
+
+button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+button:disabled:hover{filter:grayscale(.4)}

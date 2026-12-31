@@ -1,13 +1,18 @@
-# Leo AI Studio v6
+# Leo AI Studio v7
 
 AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
 own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-v6 fixes mobile overflow (screen moved side to side, content cut on phone):
-viewport meta, no horizontal page scroll, long select options/badges shrink and wrap,
-routing table scrolls inside its own box, filmstrip/timeline become grids on phone,
-smaller logo/text and stacked full-width form rows on small screens. Saved projects
-keep the v5 localStorage key so nothing is lost.
+v7 enforces Mark's 10 quality gates for real, not just as text: story continuity +
+cliffhanger + LEO-check gate (ChatGPT writes story/dialogue/master prompt, LEO
+checks/fixes before any generate), character lock, one-action-per-clip prompt checks,
+first-frame approve gate (video prompt copy/view stays locked until approved),
+movement/walking lock, short dialogue + per-character voice + lip-sync routing,
+location/light/wardrobe continuity with transition shots, edit/music/sound checklist,
+QC dashboard with per-gate status and redo-only-the-faulty-shot, and a credit planner
+(accounts, per-shot cost, shortfall warning before starting). Mobile overflow stays
+fixed (verified 360px, no horizontal scroll, all 6 tabs). Saved projects keep the
+v5 localStorage key; old projects are migrated with defaults for new v7 fields.
 
 v5 was a from-scratch rebuild following the Frameo/Manto method. Mark rejected v4's video
 quality (walking/collision looked wrong), so v5 rebuilds the whole workflow around
@@ -45,7 +50,7 @@ be tested immediately.
 npm install && npm run build && npm start
 ```
 Render: `render.yaml` included (free Node web service, auto-deploy on commit).
-`/api/health` → `{ ok, version: "6.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
+`/api/health` → `{ ok, version: "7.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
 
 ## Honest limits
 Like Frameo/Manto, Leo AI Studio is the production **agent layer**: it plans, remembers,
