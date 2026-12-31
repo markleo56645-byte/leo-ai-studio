@@ -1,9 +1,9 @@
-# Leo SI Studio v11
+# Leo SI Studio v12
 
 AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
 own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-v11 puts the Frameo method commands into the Bengali নির্দেশ section (Mark
+v12 adds, from checking their main website (manto.ai), the 3 strengths as Bengali instructions: (1) plan approve first - cast/style/shot plan approved by Mark before any credit is spent; (2) production memory / show bible - character, location, wardrobe and prop saved once and reused identical across every episode; (3) final checks - every clip checked for face, wardrobe, light and movement, redo only the faulty clip. Plus the 4-step order: story -> plan approve -> make + check -> timeline edit/export. The 7 commands, 16 conditions, gates, VidoGrid routing, mobile layout and saved-project key are unchanged. v11 puts the Frameo method commands into the Bengali নির্দেশ section (Mark
 2026-12-31, after deep Frameo/Manto research): (1) shot list in seconds first
 (hook 0-3s, happy only 2-3s then shock, dialogue 3-8 words, reaction 1s,
 cliffhanger cut before the answer); (2) character sheet (face/profile/full
@@ -75,7 +75,7 @@ be tested immediately.
 npm install && npm run build && npm start
 ```
 Render: `render.yaml` included (free Node web service, auto-deploy on commit).
-`/api/health` → `{ ok, version: "11.0.0", models: 28, video: 14, image: 11, audio: 3 }`.
+`/api/health` → `{ ok, version: "12.0.0", models: 28, video: 14, image: 11, audio: 3 }`.
 
 ## Honest limits
 Like Frameo/Manto, Leo SI Studio is the production **agent layer**: it plans, remembers,

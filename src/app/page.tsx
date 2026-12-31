@@ -1,5 +1,5 @@
 "use client";
-/* Leo SI Studio v11 — Frameo পদ্ধতির command সহ সব নির্দেশ ওয়েবসাইটে পরিষ্কার বাংলায় (How it works); VidoGrid (Veo 3.1 Lite, দিনে ৫টা ফ্রি) যোগ; v8-এর Mark's 10 quality gates plus 6 added gates enforced
+/* Leo SI Studio v12 — তাদের main website check থেকে plan approve, production memory, final checks যোগ; Frameo পদ্ধতির command সহ সব নির্দেশ ওয়েবসাইটে পরিষ্কার বাংলায় (How it works); VidoGrid (Veo 3.1 Lite, দিনে ৫টা ফ্রি) যোগ; v8-এর Mark's 10 quality gates plus 6 added gates enforced
    (full-frame start / clear 3/4 face / expression change / natural hands-body /
    camera push-in close-up / dialogue timing + reaction / hook-cliffhanger ending),
    mobile overflow fixed, rebuilt from scratch following the Frameo/Manto method:
@@ -367,7 +367,7 @@ export default function Page() {
   function exportJSON() {
     const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "leo-si-studio-v11-project.json"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "leo-si-studio-v12-project.json"; a.click(); URL.revokeObjectURL(a.href);
   }
   function importJSON(f: File) {
     f.text().then((t) => { try { setP(normalize(JSON.parse(t))); } catch {} });
@@ -375,7 +375,7 @@ export default function Page() {
 
   return (
     <div>
-      <div className="announce">Leo SI Studio v11 · Frameo পদ্ধতি: shot list → character sheet → storyboard approve → clip কেটে edit · VidoGrid ফ্রি (দিনে ৫টা, ১টা redo-র জন্য) · ১৬টা শর্ত</div>
+      <div className="announce">Leo SI Studio v12 · গল্প → plan approve → তৈরি + check → timeline edit/export · plan approve ছাড়া credit খরচ নয় · production memory · final checks · ১৬টা শর্ত</div>
       <header>
         <div><div className="logo">Leo <b>SI Studio</b></div><div className="sub">SI = Super Intelligence · Byte Dynamics · short-drama production agent</div></div>
         <div className="header-actions">
@@ -408,6 +408,23 @@ export default function Page() {
         <div className="eyebrow">নির্দেশ · How it works</div>
         <h2>কী করতে হবে — ধাপে ধাপে, সহজ বাংলায়</h2>
         <p><strong>Leo SI Studio</strong> — SI মানে Super Intelligence। এখন থেকে প্রতিটা ভিডিও Frameo পদ্ধতিতে হবে: আগে plan, আগে ছবি, তারপর ভিডিও, শেষে কেটে edit। কোনো ধাপ বাদ দেওয়া যাবে না। গল্পে ভুল থাকলে বা prompt ঠিকমতো ready না হলে ভিডিও ভালো হবে না — তাই আগে check, তারপর ভিডিও।</p>
+        <h2 style={{ marginTop: 28 }}>কাজের ক্রম — ৪ ধাপ</h2>
+        <div className="grid3">
+          {[
+            ["ধাপ ১ · গল্প", "আগে গল্প, সংলাপ আর shot list ready হবে — কোন সেকেন্ডে কি হবে, শেষে কি প্রশ্ন থাকবে।"],
+            ["ধাপ ২ · Plan approve", "Cast, style আর shot plan Mark-কে দেখাতে হবে। Mark approve করলেই কেবল credit খরচ করে ভিডিও বানানো যাবে — approve ছাড়া একটা credit-ও নয়।"],
+            ["ধাপ ৩ · তৈরি + check", "Shot তৈরি হবে আর সাথে সাথে check হবে — মুখ, পোশাক, আলো, নড়াচড়া ঠিক আছে কিনা।"],
+            ["ধাপ ৪ · Timeline edit / export", "Clip কেটে timeline-এ সাজিয়ে edit, তারপর dub, subtitle আর export।"],
+          ].map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}
+        </div>
+        <h2 style={{ marginTop: 28 }}>তাদের ৩টা শক্তি — এখন আমাদেরও নিয়ম</h2>
+        <div className="grid3">
+          {[
+            ["শক্তি ১ · Plan approve আগে", "Cast কে হবে, style কেমন হবে, কোন shot কিভাবে হবে — পুরো plan আগে Mark approve করবে। Approve না হলে credit খরচ শুরু হবে না। ভুল plan-এ credit নষ্ট করা যাবে না।"],
+            ["শক্তি ২ · Production memory (show bible)", "চরিত্র, জায়গা, পোশাক আর prop একবার save করে রাখতে হবে — এটাই show bible। সব episode-এ একই মুখ, একই পোশাক, একই জায়গা, একই prop ফিরে আসবে। প্রতি episode-এ নতুন করে বানানো যাবে না।"],
+            ["শক্তি ৩ · Final checks", "প্রতি clip তৈরি হলেই check করতে হবে: মুখ একই আছে কিনা, পোশাক বদলেছে কিনা, আলো ঠিক আছে কিনা, নড়াচড়া স্বাভাবিক কিনা। ভুল হলে শুধু ওই clip-টাই redo হবে, পুরো ভিডিও নয়।"],
+          ].map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}
+        </div>
         <h2 style={{ marginTop: 28 }}>নতুন command — এখন থেকে এভাবেই ভিডিও হবে</h2>
         <div className="grid3">
           {[
@@ -747,12 +764,12 @@ export default function Page() {
 
       <footer>
         <div className="footgrid">
-          <div><h4>Leo SI Studio v11</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
+          <div><h4>Leo SI Studio v12</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
           <div><h4>Workflow</h4><p>Brief<br />Production Memory<br />Storyboard<br />First Frame<br />Model Routing<br />QC</p></div>
           <div><h4>Models</h4><p>{VIDEO_MODELS.length} video · {IMAGE_MODELS.length} image · {AUDIO_MODELS.length} audio</p></div>
           <div><h4>Language</h4><p>Chinese first<br />Bengali dub<br />Hindi পরে</p></div>
         </div>
-        <p>Leo SI Studio v11 · {p.shots.length} shots · QC {qcScore}%</p>
+        <p>Leo SI Studio v12 · {p.shots.length} shots · QC {qcScore}%</p>
       </footer>
 
       <div className="sticky-prompt">
