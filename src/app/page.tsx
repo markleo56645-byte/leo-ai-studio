@@ -27,6 +27,15 @@ export default function Page() {
   const [shots, setShots] = useState<Shot[]>(DEFAULT_SHOTS);
   const [subs, setSubs] = useState<Sub[]>([{ id: "u1", start: "00:00", end: "00:03", text: "মা?", lang: "Bengali" }]);
   const [loaded, setLoaded] = useState(false);
+  const [heroPrompt, setHeroPrompt] = useState("");
+  const [word, setWord] = useState(0);
+  const [feat, setFeat] = useState(0);
+  const [faq, setFaq] = useState(-1);
+  const WORDS=["series.","film.","micro-drama."];
+  useEffect(()=>{const t=setInterval(()=>setWord(w=>(w+1)%3),2200);return ()=>clearInterval(t)},[]);
+  const createFromPrompt=()=>{if(heroPrompt.trim()){setStory(heroPrompt);setTitle(heroPrompt.slice(0,60));}document.getElementById("studio")?.scrollIntoView({behavior:"smooth"});};
+  const FEATURES=[["Production memory","চরিত্র, পোশাক, ঘর, prop — প্রতি shot-এ একই থাকে। Character Bible দিয়ে lock করা।"],["Creative control","Shot list, camera, হাঁটা/action, সংলাপ — প্রতি দৃশ্য তুমি ঠিক করো।"],["Model routing","১৩টা video + ১১টা image model থেকে shot অনুযায়ী সেরাটা বাছে।"],["Final checks","Continuity, subtitle, voice, cliffhanger — release-এর আগে check।"]];
+  const FRAMES=[["CEO Romance","চুক্তির বউ, আসল ভালোবাসা","linear-gradient(160deg,#3b1054,#e91e63)"],["Revenge","গরিব মেয়েটাই আসল মালিক","linear-gradient(160deg,#102a43,#0ea5a4)"],["Family","শাশুড়ি জানত না","linear-gradient(160deg,#3a2a05,#d97706)"],["Hindi Drama","पति ने निकाला, बॉस बन गई","linear-gradient(160deg,#1e1b4b,#7566ff)"],["Wedding","শাদির রাতে দুলহান বদলে গেল","linear-gradient(160deg,#450a0a,#dc2626)"]];
 
   useEffect(() => {
     try {
@@ -57,14 +66,53 @@ export default function Page() {
 
   return (
     <div>
+      <div className="announce">✦ Leo AI Studio — Chinese/Korean style short drama, এখন নিজের ওয়েবসাইটে</div>
       <header>
-        <div><h1>Leo <span>AI Studio</span></h1><div className="sub">AI Film &amp; Short Drama Production System • Byte Dynamics • Muse-এর বাইরে নিজের ওয়েবসাইট</div></div>
+        <div><div className="logo">🦁 Leo <b>AI Studio</b></div><div className="sub">Byte Dynamics • Muse-এর বাইরে নিজের ওয়েবসাইট</div></div>
         <div className="row" style={{ flex: "none" }}>
           <span className="badge">{shots.length} shots</span><span className="badge">{totalSec}s</span><span className="badge">~{estCredits} credits</span>
-          <button onClick={exportJSON}>⬇ Project Export (JSON)</button>
+          <button className="pill btn-ghost" onClick={exportJSON}>Export</button>
+          <button className="pill btn-primary" onClick={createFromPrompt}>Start creating</button>
         </div>
       </header>
-      <nav>{TABS.map((t) => <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}</nav>
+
+      <section className="hero">
+        <div className="eyebrow">AI filmmaking agent for short drama</div>
+        <h1>Production intelligence for your whole <em>{WORDS[word]}</em></h1>
+        <p>গল্প দাও — স্ক্রিপ্ট, চরিত্র, shot, prompt, voice, edit। Seedance, Kling, Wan-সহ সেরা model দিয়ে Chinese/Korean style-এ আসল মনে হওয়া drama।</p>
+        <div className="promptbox">
+          <label>What are we making today?</label>
+          <textarea placeholder="Describe your video — যেমন: CEO-র চুক্তির বউ, এক বছর পর অফিসে দেখা, সে চিনতে পারে না…" value={heroPrompt} onChange={(e)=>setHeroPrompt(e.target.value)} />
+          <div className="promptrow"><span><span className="badge">9:16</span><span className="badge">Chinese → Bengali dub</span><span className="badge">27 models</span></span>
+          <button className="pill btn-primary" onClick={createFromPrompt}>Create →</button></div>
+        </div>
+      </section>
+
+      <div className="filmstrip">{FRAMES.map(f=>(<div className="frame" key={f[0]} style={{background:f[2]}}>{f[0]}<small>{f[1]}</small></div>))}</div>
+
+      <section className="section">
+        <div className="eyebrow">Why Leo leads long-form</div><h2>একটা সিরিজ, শুরু থেকে শেষ পর্যন্ত।</h2>
+        <div className="tabs">{FEATURES.map((f,i)=>(<button key={f[0]} className={feat===i?"on":""} onClick={()=>setFeat(i)}>{f[0]}</button>))}</div>
+        <div className="card"><h3>{FEATURES[feat][0]}</h3><p>{FEATURES[feat][1]}</p></div>
+      </section>
+
+      <section className="section">
+        <div className="eyebrow">Made in Leo AI Studio</div><h2>যা যা বানানো যায়</h2>
+        <div className="grid3">{["Chinese Short Drama","Bengali Dubbed Series","Hindi Micro-drama","CEO Romance","Revenge / Identity Reveal","Family Conspiracy"].map(x=>(<div className="card" key={x}><h3>{x}</h3><small>Vertical 9:16 • hook ৩ সেকেন্ডে • প্রতি পর্বে cliffhanger</small></div>))}</div>
+      </section>
+
+      <section className="section">
+        <div className="eyebrow">Two ways to start</div><h2>দুইভাবে শুরু</h2>
+        <div className="grid3">
+          <div className="card"><div className="eyebrow">01 In the studio</div><h3>Plan. Make. Cut. Release.</h3><p>নিচের studio-তে গল্প, চরিত্র, shot list, prompt, timeline, voice — সব এক জায়গায়।</p></div>
+          <div className="card"><div className="eyebrow">02 With models</div><h3>সেরা model, প্রতি shot-এ</h3><p>Seedance 2.5 default, dialogue-এ Kling 4, edit-এ Wan 3.0 — router নিজে বাছে।</p></div>
+        </div>
+      </section>
+
+      <section className="section" id="studio">
+        <div className="eyebrow">The studio</div><h2>তোমার production studio</h2>
+      </section>
+      <nav className="studio-nav">{TABS.map((t) => <button key={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{t}</button>)}</nav>
       <main>
         {tab === "গল্প/স্ক্রিপ্ট" && (
           <section className="card"><h2>গল্প / স্ক্রিপ্ট</h2>
@@ -165,7 +213,31 @@ export default function Page() {
           </section>
         )}
       </main>
-      <footer style={{ padding: 20 }}><small>Leo AI Studio v1 • Byte Dynamics • Project browser-এ save থাকে (localStorage), Export দিয়ে file নামানো যায়।</small></footer>
+      <section className="section">
+        <div className="eyebrow">Pricing</div><h2>Free দিয়ে শুরু। পরে বাড়াও।</h2>
+        <div className="grid3">
+          <div className="card"><h3>Free</h3><div className="price">৳0</div><p>Free model limit দিয়ে শুরু, studio-র সব panel।</p><button className="pill btn-primary" onClick={createFromPrompt}>Start free</button></div>
+          <div className="card rec"><span className="badge">RECOMMENDED</span><h3>Creator</h3><div className="price">পরে</div><p>Paid model credit এলে বেশি পর্ব, দ্রুত generate। দাম Mark ঠিক করবে।</p></div>
+          <div className="card"><h3>Studio</h3><div className="price">পরে</div><p>একসাথে অনেক সিরিজ, PremKotha release pipeline।</p></div>
+        </div>
+      </section>
+      <section className="section">
+        <div className="eyebrow">Questions</div><h2>Answered plainly.</h2>
+        {[["দিনে কয়টা ভিডিও বানানো যাবে?","Model-এর free limit-এর উপর। একটা পুরো সিরিজ বানানো যাবে, ভাগে ভাগে — একদিনে সব না।"],["চেহারা কি একই থাকবে?","Character Bible + reference ছবি lock করে প্রতি shot-এ একই মুখ/পোশাক রাখা হয়।"],["কোন ভাষায় হবে?","আগে Chinese, পরে Bengali lip-sync dubbing — দুই ভাষাতেই save/release। Hindi পরে।"],["টাকা লাগবে?","শুরুতে না। বেশি বানাতে গেলে paid model credit লাগতে পারে।"]].map((q,i)=>(
+          <div className="faq" key={q[0]} onClick={()=>setFaq(faq===i?-1:i)}><b>{q[0]}</b> {faq===i?"−":"+"}{faq===i&&<p>{q[1]}</p>}</div>))}
+      </section>
+      <section className="section"><p className="quote">“Drama is life with the dull bits cut out.”</p>
+        <div style={{textAlign:"center"}}><button className="pill btn-primary" onClick={createFromPrompt}>Start creating</button></div></section>
+      <footer>
+        <div className="footgrid">
+          <div><h4>Leo AI Studio</h4><p>AI film &amp; short drama production system by Byte Dynamics.</p></div>
+          <div><h4>Product</h4><p>Story • Characters<br/>Shot List • Prompts<br/>Timeline • Dubbing</p></div>
+          <div><h4>Models</h4><p>Seedance • Kling • Wan<br/>GPT Image • Nano Banana<br/>ElevenLabs • Lyria</p></div>
+          <div><h4>Company</h4><p>Byte Dynamics<br/>PremKotha<br/>© 2026 Leo AI Studio</p></div>
+        </div>
+        <small>Leo AI Studio v2 • Project browser-এ save থাকে, Export দিয়ে file নামানো যায়। API key বসালে এখান থেকেই সরাসরি generate হবে।</small>
+      </footer>
+      <div className="sticky-prompt"><span>🦁</span><input placeholder="Describe your idea…" value={heroPrompt} onChange={(e)=>setHeroPrompt(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")createFromPrompt();}} /><button className="btn-primary" onClick={createFromPrompt}>→</button></div>
     </div>
   );
 }
