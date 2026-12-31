@@ -10,17 +10,17 @@ jobs:
       - name: Extract
         run: |
           mkdir -p /tmp/extract
-          unzip -o leo-ai-studio-v8.zip -d /tmp/extract
+          unzip -o leo-ai-studio-v9.zip -d /tmp/extract
           d=$(find /tmp/extract -maxdepth 3 -name package.json -not -path '*/node_modules/*' | head -1 | xargs -r dirname)
           if [ -z "$d" ]; then d=/tmp/extract; fi
           echo "Source: $d"
           rsync -a --exclude '.git' --exclude '.github' "$d"/ ./
-          rm -f leo-ai-studio-v8.zip leo-ai-studio-v7.zip leo-ai-studio-v6.zip leo-ai-studio-v5.zip leo-ai-studio-v4.zip leo-ai-studio-v3.zip leo-ai-studio-v2.zip
+          rm -f leo-ai-studio-v9.zip leo-ai-studio-v8.zip leo-ai-studio-v7.zip leo-ai-studio-v6.zip leo-ai-studio-v5.zip leo-ai-studio-v4.zip leo-ai-studio-v3.zip leo-ai-studio-v2.zip
           ls -la
       - name: Commit extracted files
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add -A
-          git commit -m "Extract Leo AI Studio v8" || exit 0
+          git commit -m "Extract Leo AI Studio v9" || exit 0
           git push
