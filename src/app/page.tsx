@@ -2,20 +2,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { VIDEO_MODELS, IMAGE_MODELS, AUDIO_MODELS, routeModel } from "@/lib/models";
 
-type Character = { id: string; name: string; look: string; wardrobe: string; voice: string; language: string };
-type Shot = { id: string; episode: number; scene: string; action: string; dialogue: string; camera: string; seconds: number; model: string; status: string };
+type Character = { id: string; name: string; look: string; wardrobe: string; voice: string; language: string; reference?: string; prop?: string; role?: string };
+type Shot = { id: string; episode: number; scene: string; action: string; dialogue: string; camera: string; seconds: number; model: string; status: string; characters?: string; location?: string; continuity?: string; sound?: string };
 type Sub = { id: string; start: string; end: string; text: string; lang: string };
 
 const uid = () => Math.random().toString(36).slice(2, 9);
-const TABS = ["গল্প/স্ক্রিপ্ট", "Character Bible", "Shot List", "Prompt Manager", "Model Router", "Timeline/Edit", "Voice/Dubbing/Subtitle"] as const;
+const TABS = ["গল্প/স্ক্রিপ্ট", "Character Bible", "Shot List", "Prompt Manager", "Model Router", "Timeline/Edit", "Voice/Dubbing/Subtitle", "Production Memory", "QC / Final Checks"] as const;
 
 const DEFAULT_CHARS: Character[] = [
-  { id: "c1", name: "নায়িকা", look: "East Asian/Korean drama look, long dark hair, pale makeup, pink lips", wardrobe: "Cream sweater + light jeans", voice: "Young sweet bright female", language: "Chinese → Bengali dub" },
-  { id: "c2", name: "CEO নায়ক", look: "Tall slim, sharp jaw, neat black hair, calm still face", wardrobe: "Dark three-piece suit", voice: "Deep calm young male", language: "Chinese → Bengali dub" },
+  { id: "c1", name: "নায়িকা", look: "East Asian/Korean drama look, long dark hair, pale makeup, pink lips", wardrobe: "Cream sweater + light jeans", voice: "Young sweet bright female", language: "Chinese → Bengali dub", reference: "nila-ref.webp (একটাই reference ছবি, সব দৃশ্যে)", prop: "রুপার বালা — সবসময় বাঁ হাতে", role: "নায়িকা" },
+  { id: "c2", name: "CEO নায়ক", look: "Tall slim, sharp jaw, neat black hair, calm still face", wardrobe: "Dark three-piece suit", voice: "Deep calm young male", language: "Chinese → Bengali dub", reference: "arham-ref.webp (একটাই reference ছবি)", prop: "কালো গাড়ি, অফিসের ডেস্ক", role: "CEO নায়ক" },
 ];
 const DEFAULT_SHOTS: Shot[] = [
-  { id: "s1", episode: 1, scene: "সকাল, ছোট ঘর, জানালা দিয়ে রোদ", action: "নায়িকা বিছানা থেকে ওঠে, মায়ের কাশি শোনে", dialogue: "妈？ (মা?)", camera: "Close-up, slow push-in, vertical 9:16", seconds: 8, model: "Seedance 2.5", status: "ready" },
-  { id: "s2", episode: 1, scene: "অফিস", action: "CEO ঢোকে, সবাই চুপ, নায়িকা তাকায়", dialogue: "—", camera: "Entrance, reaction close-ups", seconds: 8, model: "Kling 4", status: "ready" },
+  { id: "s1", episode: 1, scene: "সকাল, ছোট ঘর, জানালা দিয়ে রোদ", action: "নায়িকা বিছানা থেকে ওঠে, মায়ের কাশি শোনে", dialogue: "妈？ (মা?)", camera: "Close-up, slow push-in, vertical 9:16", seconds: 8, model: "Seedance 2.5", status: "ready", characters: "নায়িকা", location: "ছোট দুই-রুমের ফ্ল্যাট — নায়িকার নিজের রুম, মায়ের আলাদা রুম", continuity: "জানালা বাঁ দিকে, সকালের রোদ, ক্রিম সোয়েটার", sound: "পাখি, মায়ের কাশি, হালকা পিয়ানো" },
+  { id: "s2", episode: 1, scene: "অফিস", action: "CEO ঢোকে, সবাই চুপ, নায়িকা তাকায়", dialogue: "—", camera: "Entrance, reaction close-ups", seconds: 8, model: "Kling 4", status: "ready", characters: "CEO নায়ক, নায়িকা", location: "CEO অফিস — বড় ডেস্ক, কাচের জানালা", continuity: "ডেস্ক মাঝখানে, CEO কালো স্যুট, নায়িকা ক্রিম সোয়েটার", sound: "দরজা, পায়ের শব্দ, নীরবতা" },
 ];
 
 export default function Page() {
@@ -25,6 +25,7 @@ export default function Page() {
   const [script, setScript] = useState("পর্ব ১:\nদৃশ্য ১ — ...\nসংলাপ — ...");
   const [chars, setChars] = useState<Character[]>(DEFAULT_CHARS);
   const [shots, setShots] = useState<Shot[]>(DEFAULT_SHOTS);
+  const [locations, setLocations] = useState<string[]>(["ছোট ফ্ল্যাট: নায়িকার রুম + মায়ের আলাদা রুম + রান্নাঘর (মা-মেয়ে এক রুমে নয়)","CEO অফিস: বড় ডেস্ক, কাচ, শহর দেখা যায়","প্রাসাদ-বাড়ি: বড় গেট, লম্বা রাস্তা, ঝরনা, সিঁড়ি","রাস্তা/গাড়ি: কালো গাড়ি, বডিগার্ড দুই পাশে"]);
   const [subs, setSubs] = useState<Sub[]>([{ id: "u1", start: "00:00", end: "00:03", text: "মা?", lang: "Bengali" }]);
   const [loaded, setLoaded] = useState(false);
   const [heroPrompt, setHeroPrompt] = useState("");
@@ -39,15 +40,15 @@ export default function Page() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("leo-ai-studio-v1");
-      if (raw) { const d = JSON.parse(raw); setTitle(d.title ?? title); setStory(d.story ?? story); setScript(d.script ?? script); setChars(d.chars ?? chars); setShots(d.shots ?? shots); setSubs(d.subs ?? subs); }
+      const raw = localStorage.getItem("leo-ai-studio-v3");
+      if (raw) { const d = JSON.parse(raw); setTitle(d.title ?? title); setStory(d.story ?? story); setScript(d.script ?? script); setChars(d.chars ?? chars); setShots(d.shots ?? shots); setSubs(d.subs ?? subs); if(d.locations) setLocations(d.locations); }
     } catch {}
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (loaded) localStorage.setItem("leo-ai-studio-v1", JSON.stringify({ title, story, script, chars, shots, subs }));
-  }, [loaded, title, story, script, chars, shots, subs]);
+    if (loaded) localStorage.setItem("leo-ai-studio-v3", JSON.stringify({ title, story, script, chars, shots, subs, locations }));
+  }, [loaded, title, story, script, chars, shots, subs, locations]);
 
   const totalSec = useMemo(() => shots.reduce((a, s) => a + (+s.seconds || 0), 0), [shots]);
   const estCredits = useMemo(() => shots.reduce((a, s) => {
@@ -55,8 +56,11 @@ export default function Page() {
     return a + (m?.creditsPerSec ?? 0) * (+s.seconds || 0);
   }, 0), [shots]);
 
+  const presentChars = (s: Shot) => { const names=(s.characters||"").split(",").map(x=>x.trim()).filter(Boolean); const found=chars.filter(c=>names.includes(c.name)); return found.length?found:chars; };
   const promptFor = (s: Shot) =>
-    `Photorealistic live-action Chinese short drama, vertical 9:16, ${s.seconds}-second clip. Scene: ${s.scene}. Action: ${s.action}. Characters (same face/hair/wardrobe every episode): ${chars.map((c) => `${c.name}: ${c.look}, wearing ${c.wardrobe}`).join("; ")}. Camera: ${s.camera}. Dialogue (Mandarin, lip-sync): "${s.dialogue}". Light emotional piano/strings under dialogue only, natural sounds where needed. No cartoon, no plastic faces, no changing faces. End on reaction close-up / cliffhanger. Model: ${s.model}.`;
+    `Photorealistic live-action Chinese short drama, vertical 9:16, ${s.seconds}-second clip, one continuous shot. LOCATION LOCK (same set every time): ${s.location||s.scene}. Scene: ${s.scene}. Action/blocking: ${s.action}. ONLY these characters appear: ${presentChars(s).map((c) => `${c.name} [reference: ${c.reference||"same reference photo"}] same face/hair: ${c.look}, wearing ${c.wardrobe}, signature prop: ${c.prop||"none"}`).join("; ")}. CONTINUITY LOCK: ${s.continuity||"same light direction, same room, same wardrobe as previous shot"}. Camera: ${s.camera}. Dialogue (Mandarin, lip-sync, short line): "${s.dialogue}". Sound: ${s.sound||"natural sounds where needed"}; light emotional piano/strings under dialogue only. East Asian faces for everyone including background people. No cartoon, no plastic faces, no changing faces, no wardrobe change, no sudden location jump, no extra characters. End on reaction close-up / cliffhanger. Model: ${s.model}.`;
+  const qcIssues = useMemo(()=>{ const out:string[]=[]; shots.forEach((s,i)=>{ const n=`পর্ব ${s.episode} Shot ${i+1}`; if(!s.dialogue||s.dialogue==="—")out.push(`${n}: সংলাপ নেই — প্রতি দৃশ্যে কথা থাকতে হবে`); if(!s.characters)out.push(`${n}: কোন চরিত্র আছে লেখা নেই`); if(!s.location)out.push(`${n}: location lock নেই — ঘর বদলে যেতে পারে`); if(!s.continuity)out.push(`${n}: continuity lock নেই — আলো/পোশাক বদলাতে পারে`); if(s.seconds>10)out.push(`${n}: ${s.seconds}s — clip ৮–১০ সেকেন্ডে রাখো`); if(/একই ঘর|same room/i.test(s.scene+s.action))out.push(`${n}: মা-মেয়ে একই ঘরে নয় — আলাদা রুম দেখাও`); const prev=shots[i-1]; if(prev&&prev.location&&s.location&&prev.location!==s.location&&!/রাস্তা|বের|হাঁট|গাড়ি|পৌঁছ/.test(s.action))out.push(`${n}: জায়গা হঠাৎ বদলেছে — বের হওয়া/রাস্তা/পৌঁছানো দেখাও`); }); chars.forEach(c=>{ if(!c.reference)out.push(`চরিত্র ${c.name}: reference ছবি lock নেই`); if(!c.voice)out.push(`চরিত্র ${c.name}: কণ্ঠ ঠিক করা নেই`); }); if(!/cliffhanger|রহস্য|শেষে/i.test(story+script))out.push("গল্পে cliffhanger লেখা নেই — প্রতি পর্বের শেষে রহস্য রাখো"); return out; },[shots,chars,story,script]);
+  const breakdown = () => { const lines=story.split(/\n|।/).map(x=>x.trim()).filter(x=>x.length>8).slice(0,10); if(!lines.length)return; setShots(lines.map((l,i)=>({id:uid(),episode:1,scene:i===0?"সকাল, ছোট ফ্ল্যাট, জানালা দিয়ে রোদ":l.slice(0,60),action:l,dialogue:"",camera:i===0?"Close-up, slow push-in, vertical 9:16":"Reaction close-ups, vertical 9:16",seconds:8,model:routeModel(l).name,status:"ready",characters:chars[0]?.name||"",location:locations[0]||"",continuity:"একই আলো, একই পোশাক, একই ঘর",sound:"স্বাভাবিক শব্দ, হালকা music সংলাপের নিচে"}))); setTab("Shot List"); };
 
   const exportJSON = () => {
     const blob = new Blob([JSON.stringify({ title, story, script, chars, shots, subs, prompts: shots.map(promptFor) }, null, 2)], { type: "application/json" });
@@ -119,7 +123,7 @@ export default function Page() {
             <label>সিরিজের নাম</label><input value={title} onChange={(e) => setTitle(e.target.value)} />
             <label>গল্প (hook, twist, cliffhanger)</label><textarea value={story} onChange={(e) => setStory(e.target.value)} />
             <label>স্ক্রিপ্ট (পর্ব অনুযায়ী)</label><textarea style={{ minHeight: 220 }} value={script} onChange={(e) => setScript(e.target.value)} />
-            <small>নিয়ম: প্রথম ৩ সেকেন্ডে hook, প্রতি ~১০ সেকেন্ডে turn, শেষ ৩–৫ সেকেন্ডে cliffhanger। Chinese আগে, পরে Bengali dubbing — দুই ভাষাতেই save/release।</small>
+            <button onClick={breakdown}>গল্প থেকে Shot ভাগ করো (Frameo style)</button><small>নিয়ম: প্রথম ৩ সেকেন্ডে hook, প্রতি ~১০ সেকেন্ডে turn, শেষ ৩–৫ সেকেন্ডে cliffhanger। Chinese আগে, পরে Bengali dubbing — দুই ভাষাতেই save/release।</small>
           </section>
         )}
 
@@ -133,7 +137,7 @@ export default function Page() {
                 <label>পোশাক</label><input value={c.wardrobe} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, wardrobe: e.target.value } : x))} />
                 <label>কণ্ঠের ধরন</label><input value={c.voice} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, voice: e.target.value } : x))} />
                 <label>ভাষা</label><input value={c.language} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, language: e.target.value } : x))} />
-                <button onClick={() => setChars(chars.filter((_, j) => j !== i))}>মুছো</button>
+                <label>Reference ছবি (lock)</label><input value={c.reference||""} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, reference: e.target.value } : x))} /><label>Signature prop</label><input value={c.prop||""} onChange={(e) => setChars(chars.map((x, j) => j === i ? { ...x, prop: e.target.value } : x))} /><button onClick={() => setChars(chars.filter((_, j) => j !== i))}>মুছো</button>
               </div>))}
             </div><small>প্রতি চরিত্রের একটা reference ছবি আগে বানিয়ে সব দৃশ্যে সেটাই ব্যবহার — তাহলেই চেহারা ঠিক থাকে।</small></section>
         )}
@@ -156,7 +160,7 @@ export default function Page() {
                 <label>কে কী করবে / হাঁটবে</label><textarea value={s.action} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, action: e.target.value } : x))} />
                 <label>সংলাপ (Chinese + বাংলা মানে)</label><input value={s.dialogue} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, dialogue: e.target.value } : x))} />
                 <label>Camera</label><input value={s.camera} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, camera: e.target.value } : x))} />
-                <button onClick={() => setShots(shots.filter((_, j) => j !== i))}>মুছো</button>
+                <label>কোন চরিত্র আছে (কমা দিয়ে)</label><input value={s.characters||""} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, characters: e.target.value } : x))} /><label>Location lock</label><input value={s.location||""} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, location: e.target.value } : x))} /><label>Continuity lock (আলো/ঘর/পোশাক)</label><input value={s.continuity||""} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, continuity: e.target.value } : x))} /><label>শব্দ / music</label><input value={s.sound||""} onChange={(e) => setShots(shots.map((x, j) => j === i ? { ...x, sound: e.target.value } : x))} /><div className="row"><button onClick={() => setShots(shots.map((x, j) => j === i ? { ...x, status: "done" } : x))}>✓ Approve shot</button><button onClick={() => setShots(shots.map((x, j) => j === i ? { ...x, status: "rejected" } : x))}>↺ Redo এই shot-ই</button></div><button onClick={() => setShots(shots.filter((_, j) => j !== i))}>মুছো</button>
               </div>))}
           </section>
         )}
@@ -212,6 +216,21 @@ export default function Page() {
               </div>))}
           </section>
         )}
+        {tab === "Production Memory" && (
+          <section><h2>Production Memory — Frameo/Manto-র মতো সব মনে রাখে</h2>
+            <div className="card"><h3>চরিত্র memory</h3>{chars.map(c=><p key={c.id}><b>{c.name}</b> — {c.look} • {c.wardrobe} • ref: {c.reference||"নেই"} • prop: {c.prop||"নেই"} • কণ্ঠ: {c.voice}</p>)}</div>
+            <div className="card"><h3>জায়গা memory (একই সেট বারবার)</h3>{locations.map((l,i)=><div className="row" key={i}><input value={l} onChange={e=>setLocations(locations.map((x,j)=>j===i?e.target.value:x))} /><button onClick={()=>setLocations(locations.filter((_,j)=>j!==i))}>মুছো</button></div>)}
+            <button onClick={()=>setLocations([...locations,"নতুন জায়গা: "])}>+ জায়গা যোগ</button>
+            <small>নিয়ম: মায়ের আলাদা রুম, নায়িকার আলাদা রুম। ঘর/আলো/পোশাক হঠাৎ বদলাবে না। বাইরে গেলে বের হওয়া → রাস্তা → পৌঁছানো দেখাতে হবে।</small></div>
+            <div className="card"><h3>গল্প memory</h3><p>{title}</p><p>{story}</p><small>Hook ৩ সেকেন্ডে, প্রতি ১০ সেকেন্ডে turn, শেষে cliffhanger। Chinese master আগে, Bengali dub পরে।</small></div>
+          </section>
+        )}
+        {tab === "QC / Final Checks" && (
+          <section><h2>QC / Final Checks — release-এর আগে</h2>
+            <div className="card">{qcIssues.length===0?<p>✓ সব ঠিক আছে — চরিত্র, সংলাপ, location, continuity, cliffhanger ঠিক।</p>:qcIssues.map((q,i)=><p key={i}>⚠ {q}</p>)}
+            <small>মোট {shots.length} shots • {totalSec} সেকেন্ড • ~{estCredits} credits। এক clip একবারই generate, redo শুধু ওই shot-এর, অনুমতি নিয়ে।</small></div>
+          </section>
+        )}
       </main>
       <section className="section">
         <div className="eyebrow">Pricing</div><h2>Free দিয়ে শুরু। পরে বাড়াও।</h2>
@@ -235,7 +254,7 @@ export default function Page() {
           <div><h4>Models</h4><p>Seedance • Kling • Wan<br/>GPT Image • Nano Banana<br/>ElevenLabs • Lyria</p></div>
           <div><h4>Company</h4><p>Byte Dynamics<br/>PremKotha<br/>© 2026 Leo AI Studio</p></div>
         </div>
-        <small>Leo AI Studio v2 • Project browser-এ save থাকে, Export দিয়ে file নামানো যায়। API key বসালে এখান থেকেই সরাসরি generate হবে।</small>
+        <small>Leo AI Studio v3 • Project browser-এ save থাকে, Export দিয়ে file নামানো যায়। API key বসালে এখান থেকেই সরাসরি generate হবে।</small>
       </footer>
       <div className="sticky-prompt"><span>🦁</span><input placeholder="Describe your idea…" value={heroPrompt} onChange={(e)=>setHeroPrompt(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")createFromPrompt();}} /><button className="btn-primary" onClick={createFromPrompt}>→</button></div>
     </div>
