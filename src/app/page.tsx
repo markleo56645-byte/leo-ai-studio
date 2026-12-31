@@ -1,5 +1,5 @@
 "use client";
-/* Leo SI Studio v10 — সব নির্দেশ ওয়েবসাইটে পরিষ্কার বাংলায় (How it works); VidoGrid (Veo 3.1 Lite, দিনে ৫টা ফ্রি) যোগ; v8-এর Mark's 10 quality gates plus 6 added gates enforced
+/* Leo SI Studio v11 — Frameo পদ্ধতির command সহ সব নির্দেশ ওয়েবসাইটে পরিষ্কার বাংলায় (How it works); VidoGrid (Veo 3.1 Lite, দিনে ৫টা ফ্রি) যোগ; v8-এর Mark's 10 quality gates plus 6 added gates enforced
    (full-frame start / clear 3/4 face / expression change / natural hands-body /
    camera push-in close-up / dialogue timing + reaction / hook-cliffhanger ending),
    mobile overflow fixed, rebuilt from scratch following the Frameo/Manto method:
@@ -367,7 +367,7 @@ export default function Page() {
   function exportJSON() {
     const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "leo-ai-studio-v10-project.json"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "leo-si-studio-v11-project.json"; a.click(); URL.revokeObjectURL(a.href);
   }
   function importJSON(f: File) {
     f.text().then((t) => { try { setP(normalize(JSON.parse(t))); } catch {} });
@@ -375,7 +375,7 @@ export default function Page() {
 
   return (
     <div>
-      <div className="announce">Leo SI Studio v10 · সব নির্দেশ নিচে পরিষ্কার বাংলায় · VidoGrid ফ্রি (দিনে ৫টা) · ১৬টা শর্ত</div>
+      <div className="announce">Leo SI Studio v11 · Frameo পদ্ধতি: shot list → character sheet → storyboard approve → clip কেটে edit · VidoGrid ফ্রি (দিনে ৫টা, ১টা redo-র জন্য) · ১৬টা শর্ত</div>
       <header>
         <div><div className="logo">Leo <b>SI Studio</b></div><div className="sub">SI = Super Intelligence · Byte Dynamics · short-drama production agent</div></div>
         <div className="header-actions">
@@ -407,15 +407,18 @@ export default function Page() {
       <section className="section" id="instructions">
         <div className="eyebrow">নির্দেশ · How it works</div>
         <h2>কী করতে হবে — ধাপে ধাপে, সহজ বাংলায়</h2>
-        <p><strong>Leo SI Studio</strong> — SI মানে Super Intelligence। প্রতিটা ভিডিও ঠিক এই নিয়মে হবে। কোনো ধাপ বাদ দেওয়া যাবে না। গল্পে ভুল থাকলে বা prompt ঠিকমতো ready না হলে ভিডিও ভালো হবে না — তাই আগে check, তারপর ভিডিও।</p>
+        <p><strong>Leo SI Studio</strong> — SI মানে Super Intelligence। এখন থেকে প্রতিটা ভিডিও Frameo পদ্ধতিতে হবে: আগে plan, আগে ছবি, তারপর ভিডিও, শেষে কেটে edit। কোনো ধাপ বাদ দেওয়া যাবে না। গল্পে ভুল থাকলে বা prompt ঠিকমতো ready না হলে ভিডিও ভালো হবে না — তাই আগে check, তারপর ভিডিও।</p>
+        <h2 style={{ marginTop: 28 }}>নতুন command — এখন থেকে এভাবেই ভিডিও হবে</h2>
         <div className="grid3">
           {[
-            ["ধাপ ১ · গল্প (ChatGPT → LEO check)", "ChatGPT গল্প, সংলাপ আর master prompt লিখবে। LEO সেটা check করে ভুল ঠিক করবে — গল্পের আগের-পরের মিল, চরিত্র/পোশাক/জায়গা lock, এক clip-এ একটা কাজ, ছোট সংলাপ। LEO check না হলে ভিডিও শুরু হবে না।"],
-            ["ধাপ ২ · আলাদা ছবি (Google Flow)", "ভিডিওর আগে Google Flow দিয়ে প্রতি চরিত্রের আলাদা ছবি বানাতে হবে, আর দৃশ্যের (first frame) ছবিও। পরে যে চরিত্র যখন আসবে, তার ওই ছবি ধরেই ভিডিও হবে, যাতে মুখ বদলে না যায়। প্রথম ছবি approve না হলে ভিডিওর prompt দেওয়া হবে না।"],
-            ["ধাপ ৩ · ১৬টা শর্ত check", "নিচের ১৬টা শর্তের প্রতিটা মানতে হবে। QC অংশে প্রতিটা শর্তের check দেখা যাবে — কোনোটা বাদ গেলে সেখানে 🛑/⚠ দেখাবে, ঠিক না করে এগোনো যাবে না।"],
-            ["ধাপ ৪ · ভিডিও (VidoGrid)", "VidoGrid দিয়ে ভিডিও বানাতে হবে — দিনে ৫টা ফ্রি, প্রতি clip 8 সেকেন্ড, 720p, 9:16। দৃশ্যের ছবিটা first frame হিসেবে দিতে হবে। একটা clip একবারই বানানো হবে, অনুমতি ছাড়া আবার নয়।"],
-            ["ধাপ ৫ · জোড়া + দুই ভাষা save", "Clip গুলো মসৃণভাবে জোড়া দিতে হবে, দরকারি জায়গায় হালকা music আর দরকারি শব্দ। আগে চীনা ভাষায়, পরে বাংলা dub — দুটো version-ই save করে রাখতে হবে।"],
-            ["ধাপ ৬ · আগে sample, তারপর series", "আগে ছোট sample বানিয়ে Mark-কে দেখাতে হবে। Mark ঠিক বললেই পুরো series। কোনো অংশ ভুল হলে শুধু ওই clip আবার বানাতে হবে, পুরো ভিডিও নয়।"],
+            ["Command ১ · আগে shot list, সেকেন্ড ধরে", "ভিডিওর আগে পুরো episode-এর shot list লিখতে হবে — কোন সেকেন্ডে কি হবে। Hook প্রথম ০–৩ সেকেন্ডে। Happy মুহূর্ত মাত্র ২–৩ সেকেন্ড, তারপরই shock। সংলাপ প্রতি লাইনে ৩–৮ শব্দ। সংলাপের পর reaction মাত্র ১ সেকেন্ড। শেষে cliffhanger — উত্তরের আগেই cut, উত্তর দেখানো যাবে না।"],
+            ["Command ২ · Character sheet + জায়গার ৩ angle (Google Flow)", "Google Flow দিয়ে প্রতি চরিত্রের character sheet বানাতে হবে: মুখ close-up, পাশ থেকে (profile), পুরো শরীর, পেছন থেকে — সাথে expression sheet (রাগ, কান্না, অবাক, হাসি)। জায়গার ছবি ৩ angle-এ: বড় দৃশ্য, সংলাপের angle, কাছের detail। এই ছবি ধরেই সব shot হবে, যাতে মুখ/পোশাক/জায়গা বদলে না যায়।"],
+            ["Command ৩ · সব shot-এর storyboard ছবি আগে, Mark approve করলে তবেই video", "প্রতিটা shot-এর ছবি (storyboard) আগে বানাতে হবে। Mark approve করলেই কেবল video বানানো যাবে। ছবিতে ভুল ধরা সস্তা, video-তে ভুল ধরা দামি — তাই ভুল ছবিতেই ঠিক করতে হবে।"],
+            ["Command ৪ · Prompt-এর নিয়ম", "Prompt-এ এই ক্রমে থাকবে: চরিত্রের fixed block হুবহু (একই লেখা প্রতি shot-এ) + একটাই action + shot size/lens + একটাই camera move + আলো কোথা থেকে আসছে + শেষে KEEP লাইন (কি কি কিছুতেই বদলাবে না: একই মুখ, একই পোশাক, একই জায়গা, লেখা/logo/অতিরিক্ত মানুষ নয়)। ভুল হলে একবারে একটা জিনিসই বদলাতে হবে, পুরো prompt আবার লেখা যাবে না।"],
+            ["Command ৫ · Clip পুরো নয়, কেটে edit", "৮ সেকেন্ডের clip পুরোটা রাখা যাবে না — edit-এ কেটে ভালো ২–৩ সেকেন্ডের টুকরো নিতে হবে। শুধু hard cut, fade/dissolve নয়। সংলাপের ফাঁক খুব ছোট রাখতে হবে। বড় কথার আগে music বন্ধ — নীরবতাই ধাক্কা দেয়। Reaction আবেগের চূড়ায় কাটতে হবে।"],
+            ["Command ৬ · দিনের ৫ ফ্রি-র ১টা redo-র জন্য", "VidoGrid দিনে ৫টা ফ্রি (8 সেকেন্ড, 720p, 9:16)। এর মধ্যে ৪টা নতুন clip, ১টা ভুল clip redo-র জন্য আগে থেকে রাখতে হবে। একটা clip অনুমতি ছাড়া আবার বানানো যাবে না।"],
+            ["Command ৭ · Dub সময় মেপে, subtitle সহ", "বাংলা/হিন্দি dub-এর লাইন আসল লাইনের সময় মেপে ছোট করে লিখতে হবে (slot-fit) — কথা কমাতে হবে, গতি বাড়ানো যাবে না। কণ্ঠে emotion থাকবে (কাঁপা গলা, ফিসফিস, কান্না)। Subtitle দিতে হবে, মুখ ঢাকা যাবে না। চীনা আগে, বাংলা dub পরে — দুটো version-ই save।"],
+            ["আগের নিয়মও থাকবে", "ChatGPT গল্প, সংলাপ আর master prompt লিখবে; LEO check করে ভুল ঠিক করবে। আগে ছোট sample, Mark ঠিক বললেই পুরো series। নিচের ১৬টা শর্তের প্রতিটা মানতে হবে — QC অংশে check দেখা যাবে, বাদ গেলে 🛑/⚠ দেখাবে।"],
           ].map(([t, d]) => <div className="card" key={t}><h3>{t}</h3><p>{d}</p></div>)}
         </div>
         <h2 style={{ marginTop: 40 }}>১৬টা শর্ত — পুরো তালিকা</h2>
@@ -744,12 +747,12 @@ export default function Page() {
 
       <footer>
         <div className="footgrid">
-          <div><h4>Leo SI Studio v10</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
+          <div><h4>Leo SI Studio v11</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
           <div><h4>Workflow</h4><p>Brief<br />Production Memory<br />Storyboard<br />First Frame<br />Model Routing<br />QC</p></div>
           <div><h4>Models</h4><p>{VIDEO_MODELS.length} video · {IMAGE_MODELS.length} image · {AUDIO_MODELS.length} audio</p></div>
           <div><h4>Language</h4><p>Chinese first<br />Bengali dub<br />Hindi পরে</p></div>
         </div>
-        <p>Leo SI Studio v10 · {p.shots.length} shots · QC {qcScore}%</p>
+        <p>Leo SI Studio v11 · {p.shots.length} shots · QC {qcScore}%</p>
       </footer>
 
       <div className="sticky-prompt">

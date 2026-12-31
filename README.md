@@ -1,9 +1,21 @@
-# Leo SI Studio v10
+# Leo SI Studio v11
 
 AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
 own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-v10 renames the studio to Leo SI Studio (SI = Super Intelligence, Mark 2026-12-31) everywhere visible and adds a clear Bengali "নির্দেশ / How it works" section on the homepage: the 6-step workflow (ChatGPT story/dialogue/master prompt → LEO check/fix; Google Flow separate character + scene images; 16-condition check; VidoGrid video 5 free/day 8s 720p 9:16; join clips, Chinese first then Bengali dub, both saved; sample first, full series only after Mark approves) and the full list of all 16 conditions in simple Bengali, linked from the header (📋 নির্দেশ). v9 added VidoGrid (https://vidogrid.ai) as the free dialogue generator Mark's test picked: Veo 3.1 Lite free, 5 free videos/day, 8s · 720p · 9:16 · 0 credits, with a Model Routing card/link, a "Dialogue — VidoGrid ফ্রি" auto-route need, and credit-planner free accounting (used/remaining today, QC blocks over-assigning past 5/day and warns on VidoGrid shots over 8s). Infinall was not added (maintenance/paid in the test). v8 enforces Mark's 10 quality gates plus 6 added gates (after the 10-condition test
+v11 puts the Frameo method commands into the Bengali নির্দেশ section (Mark
+2026-12-31, after deep Frameo/Manto research): (1) shot list in seconds first
+(hook 0-3s, happy only 2-3s then shock, dialogue 3-8 words, reaction 1s,
+cliffhanger cut before the answer); (2) character sheet (face/profile/full
+body/back + expression) and location 3 angles via Google Flow; (3) storyboard
+image for every shot approved by Mark before any video; (4) prompt formula:
+fixed character block + one action + shot size/lens + one camera move + light
+direction + KEEP line, change only one thing at a time on redo; (5) never keep
+the whole 8s clip - edit-cut into 2-3s pieces, hard cuts only, tight dialogue
+gaps, music stops before the big line; (6) reserve 1 of the 5 free VidoGrid
+videos/day for redo; (7) slot-fit Bengali/Hindi dub measured to the original
+line timing, with emotion and subtitles. The 16 conditions, gates, VidoGrid
+routing, mobile layout and saved-project key are unchanged. v10 renamed the studio to Leo SI Studio (SI = Super Intelligence, Mark 2026-12-31) everywhere visible and adds a clear Bengali "নির্দেশ / How it works" section on the homepage: the 6-step workflow (ChatGPT story/dialogue/master prompt → LEO check/fix; Google Flow separate character + scene images; 16-condition check; VidoGrid video 5 free/day 8s 720p 9:16; join clips, Chinese first then Bengali dub, both saved; sample first, full series only after Mark approves) and the full list of all 16 conditions in simple Bengali, linked from the header (📋 নির্দেশ). v9 added VidoGrid (https://vidogrid.ai) as the free dialogue generator Mark's test picked: Veo 3.1 Lite free, 5 free videos/day, 8s · 720p · 9:16 · 0 credits, with a Model Routing card/link, a "Dialogue — VidoGrid ফ্রি" auto-route need, and credit-planner free accounting (used/remaining today, QC blocks over-assigning past 5/day and warns on VidoGrid shots over 8s). Infinall was not added (maintenance/paid in the test). v8 enforces Mark's 10 quality gates plus 6 added gates (after the 10-condition test
 clip still was not exactly right) for real, not just as text: story continuity +
 cliffhanger + LEO-check gate (ChatGPT writes story/dialogue/master prompt, LEO
 checks/fixes before any generate), character lock, one-action-per-clip prompt checks,
@@ -63,7 +75,7 @@ be tested immediately.
 npm install && npm run build && npm start
 ```
 Render: `render.yaml` included (free Node web service, auto-deploy on commit).
-`/api/health` → `{ ok, version: "10.0.0", models: 28, video: 14, image: 11, audio: 3 }`.
+`/api/health` → `{ ok, version: "11.0.0", models: 28, video: 14, image: 11, audio: 3 }`.
 
 ## Honest limits
 Like Frameo/Manto, Leo SI Studio is the production **agent layer**: it plans, remembers,
