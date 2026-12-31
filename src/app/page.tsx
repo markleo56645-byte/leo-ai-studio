@@ -1,5 +1,8 @@
 "use client";
-/* Leo AI Studio v7 — Mark's 10 quality gates enforced (story/character/prompt/first-frame/movement/dialogue/location/edit/QC/credit), mobile overflow fixed, rebuilt from scratch following the Frameo/Manto method:
+/* Leo AI Studio v8 — Mark's 10 quality gates plus 6 added gates enforced
+   (full-frame start / clear 3/4 face / expression change / natural hands-body /
+   camera push-in close-up / dialogue timing + reaction / hook-cliffhanger ending),
+   mobile overflow fixed, rebuilt from scratch following the Frameo/Manto method:
    Brief → Production Memory → Storyboard → First Frame approve → Model Routing
    → Generate (external model) → Shot approve/redo → QC / Final Checks.
    Honest limit: like Frameo/Manto, this studio is the production agent layer.
@@ -19,6 +22,9 @@ type Shot = {
   sound: string; secs: number; need: string; modelOverride: string;
   firstFrame: FirstFrame; status: ShotStatus; take: number; cliff: boolean;
   transition: boolean; accountId: string;
+  /* v8 added conditions (Mark, after the 10-condition test clip) */
+  framing: string; faceAngle: string; expression: string; bodyLanguage: string;
+  reaction: string; endBeat: string;
 };
 type CreditAccount = { id: string; name: string; tool: string; credits: number };
 type EditCheck = { joined: boolean; music: boolean; sound: boolean; subtitle: boolean; dubCN: boolean; dubBN: boolean; exported: boolean };
@@ -32,7 +38,15 @@ type Project = {
 const uid = () => Math.random().toString(36).slice(2, 9);
 const KEY = "leo-ai-studio-v5";
 const MOVEMENT_DEFAULT = "ধীরে স্বাভাবিক হাঁটা, দূর থেকে কাছে আসা পুরোটা একটানা দেখানো, হঠাৎ সামনে আসা/লাফ/ছিটকে পড়া নয়";
-const CAMERAS = ["Slow push-in (close-up)", "Tracking backward (সামনে থেকে হাঁটা follow)", "Side tracking (পাশ থেকে একই গতিতে)", "Static wide → push-in", "Over-shoulder", "Shot / reverse-shot", "Low-angle hero entry", "Handheld emotional close-up"];
+const CAMERAS = ["Slow push-in (close-up)", "Tracking backward → slow push-in (close-up)", "Side tracking (পাশ থেকে একই গতিতে)", "Static wide → push-in", "Over-shoulder → reaction close-up", "Shot / reverse-shot → reaction close-up", "Low-angle hero entry → push-in", "Handheld emotional close-up"];
+const FRAMING_FULL = "সবাই শুরু থেকেই পুরো frame-এ — কেউ কিনারায় কাটা নয়";
+const FRAMINGS = [FRAMING_FULL, "একজন শুরু থেকে পুরো frame-এ — কিনারায় কাটা নয়", "Close-up শুরু (শুধু reaction shot-এ)"];
+const FACE_34 = "3/4 angle — দুজনের মুখই পরিষ্কার দেখা যায়";
+const FACE_ANGLES = [FACE_34, "সামনে থেকে — মুখ পরিষ্কার দেখা যায়", "Side profile (শুধু সত্যিই দরকার হলে)"];
+const EXPRESSION_DEFAULT = "শুরুতে স্বাভাবিক মুখ, ঘটনার পর expression পরিষ্কার বদলায় (চোখ/ঠোঁট/ভ্রু)";
+const BODY_DEFAULT = "হাত-শরীর স্বাভাবিক, শক্ত হয়ে দাঁড়ানো নয়; হাত স্বাভাবিকভাবে নড়ে, আঙুল ঠিক থাকে";
+const REACTION_DEFAULT = "সংলাপ শেষ হতেই অন্য জনের মুখে পরিষ্কার reaction, তারপর cut";
+const END_BEAT_DEFAULT = "শেষ মুহূর্তে নতুন প্রশ্ন/hook রেখে cut — উত্তর পরের shot-এ";
 const NEEDS = [
   { v: "auto", t: "Auto (agent বেছে নেবে)" }, { v: "dialogue lip sound", t: "Dialogue + native sound" },
   { v: "motion walking", t: "Walking / motion শক্ত" }, { v: "draft preview test", t: "Draft / সস্তা preview" },
@@ -66,19 +80,27 @@ const SEED: Project = {
     { id: "l4", name: "CEO অফিস", desc: "Glass skyscraper CEO office, big desk barrier, city view", light: "Cool daylight, desk lamp warm", locked: true },
   ],
   shots: [
-    { id: "s1", title: "ধাক্কা + ছবি পড়া", action: "Lin Xia ধীরে স্বাভাবিক হেঁটে লবি দিয়ে আসে, Gu Chen উল্টো দিক থেকে ধীরে হেঁটে আসে — দুজনের হাঁটার পথ আগে দেখা যায়, তারপর হালকা কাঁধে ধাক্কা, পুরনো ছবিটা স্বাভাবিকভাবে মেঝেতে পড়ে", dialogueCN: "", dialogueBN: "(শব্দ: বৃষ্টি, নরম পায়ের আওয়াজ, ছবি পড়ার হালকা শব্দ)", chars: ["c1", "c2"], locId: "l1", camera: "Tracking backward (সামনে থেকে হাঁটা follow)", movement: MOVEMENT_DEFAULT, continuity: "একই লবি, একই আলো, পোশাক বদল নয়, হাঁটার দিক ঠিক থাকবে", sound: "Rain ambience + soft footsteps, light piano under", secs: 8, need: "motion walking", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "" },
-    { id: "s2", title: "ছবি তুলে চমক", action: "Gu Chen আস্তে নিচু হয়ে ছবিটা তোলে, ছবির দিকে তাকিয়ে হঠাৎ থমকে যায়, মুখে shock", dialogueCN: "这张照片，你从哪里来的？", dialogueBN: "এই ছবিটা তুমি কোথা থেকে পেলে?", chars: ["c1", "c2"], locId: "l1", camera: "Slow push-in (close-up)", movement: "প্রায় স্থির দাঁড়ানো, শুধু হাত আর চোখের নড়াচড়া স্বাভাবিক", continuity: "ছবি এখন Gu Chen-এর বাঁ হাতে, একই আলো/পোশাক", sound: "Music থামে, তারপর low pulse sting", secs: 8, need: "dialogue lip sound", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "" },
-    { id: "s3", title: "মেয়ের উত্তর", action: "Lin Xia চোখে পানি নিয়ে ধীরে ছবিটা তার হাত থেকে নেয়, Gu Chen এক পা কাছে আসে", dialogueCN: "因为……照片里的人，是你的母亲。", dialogueBN: "কারণ… ছবির মানুষটা তোমার মা।", chars: ["c1", "c2"], locId: "l1", camera: "Shot / reverse-shot", movement: MOVEMENT_DEFAULT, continuity: "ছবি আবার Lin Xia-র হাতে, চোখের পানি একইভাবে থাকবে", sound: "Soft strings, dialogue পরিষ্কার, music dialogue-এর নিচে হালকা", secs: 8, need: "dialogue lip sound", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "" },
-    { id: "s4", title: "Cliffhanger close-up", action: "Gu Chen shock-এ জমে যায়, dramatic close-up, উত্তর দেওয়ার আগেই cut", dialogueCN: "", dialogueBN: "(নীরবতা, তারপর suspense music ওঠে)", chars: ["c1"], locId: "l1", camera: "Slow push-in (close-up)", movement: "স্থির, শুধু চোখ/ঠোঁটের হালকা কাঁপুনি", continuity: "একই মুখ/আলো/পোশাক, আগের shot-এর শেষ frame থেকে শুরু", sound: "Suspense swell, hard cut", secs: 5, need: "dialogue lip sound", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: true, transition: false, accountId: "" },
+    { id: "s1", title: "ধাক্কা + ছবি পড়া", action: "Lin Xia ধীরে স্বাভাবিক হেঁটে লবি দিয়ে আসে, Gu Chen উল্টো দিক থেকে ধীরে হেঁটে আসে — দুজনের হাঁটার পথ আগে দেখা যায়, তারপর হালকা কাঁধে ধাক্কা, পুরনো ছবিটা স্বাভাবিকভাবে মেঝেতে পড়ে", dialogueCN: "", dialogueBN: "(শব্দ: বৃষ্টি, নরম পায়ের আওয়াজ, ছবি পড়ার হালকা শব্দ)", chars: ["c1", "c2"], locId: "l1", camera: "Tracking backward → slow push-in (close-up)", movement: MOVEMENT_DEFAULT, continuity: "একই লবি, একই আলো, পোশাক বদল নয়, হাঁটার দিক ঠিক থাকবে", sound: "Rain ambience + soft footsteps, light piano under", secs: 8, need: "motion walking", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "", framing: FRAMING_FULL, faceAngle: FACE_34, expression: "Lin Xia স্বাভাবিক থেকে অবাক, Gu Chen শান্ত থেকে থমকে যায়", bodyLanguage: BODY_DEFAULT, reaction: "ধাক্কার পর দুজনেই একে অপরের দিকে তাকিয়ে থামে, ছবির দিকে চোখ যায়", endBeat: "ছবিটা মেঝেতে — Gu Chen সেটা দেখে, প্রশ্ন রেখে cut" },
+    { id: "s2", title: "ছবি তুলে চমক", action: "Gu Chen আস্তে নিচু হয়ে ছবিটা তোলে, ছবির দিকে তাকিয়ে হঠাৎ থমকে যায়, মুখে shock", dialogueCN: "这张照片，你从哪里来的？", dialogueBN: "এই ছবিটা তুমি কোথা থেকে পেলে?", chars: ["c1", "c2"], locId: "l1", camera: "Slow push-in (close-up)", movement: "প্রায় স্থির দাঁড়ানো, শুধু হাত আর চোখের নড়াচড়া স্বাভাবিক", continuity: "ছবি এখন Gu Chen-এর বাঁ হাতে, একই আলো/পোশাক", sound: "Music থামে, তারপর low pulse sting", secs: 8, need: "dialogue lip sound", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "", framing: FRAMING_FULL, faceAngle: FACE_34, expression: "Gu Chen শান্ত থেকে shock, Lin Xia ভয় আর লজ্জা", bodyLanguage: BODY_DEFAULT, reaction: "প্রশ্নের পর Lin Xia-র চোখে পানি আসে, ঠোঁট কাঁপে", endBeat: "Lin Xia উত্তর দেবে — সেই মুহূর্তে cut, hook থাকে" },
+    { id: "s3", title: "মেয়ের উত্তর", action: "Lin Xia চোখে পানি নিয়ে ধীরে ছবিটা তার হাত থেকে নেয়, Gu Chen এক পা কাছে আসে", dialogueCN: "因为……照片里的人，是你的母亲。", dialogueBN: "কারণ… ছবির মানুষটা তোমার মা।", chars: ["c1", "c2"], locId: "l1", camera: "Shot / reverse-shot → reaction close-up", movement: MOVEMENT_DEFAULT, continuity: "ছবি আবার Lin Xia-র হাতে, চোখের পানি একইভাবে থাকবে", sound: "Soft strings, dialogue পরিষ্কার, music dialogue-এর নিচে হালকা", secs: 8, need: "dialogue lip sound", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "", framing: FRAMING_FULL, faceAngle: FACE_34, expression: "Lin Xia কান্না চেপে সত্য বলে, Gu Chen অবিশ্বাস থেকে জমে যায়", bodyLanguage: BODY_DEFAULT, reaction: "কথা শেষ হতেই Gu Chen-এর মুখে shock reaction close-up", endBeat: "\"তোমার মা\" — উত্তর/প্রতিক্রিয়া অর্ধেক রেখে cliffhanger cut" },
+    { id: "s4", title: "Cliffhanger close-up", action: "Gu Chen shock-এ জমে যায়, dramatic close-up, উত্তর দেওয়ার আগেই cut", dialogueCN: "", dialogueBN: "(নীরবতা, তারপর suspense music ওঠে)", chars: ["c1"], locId: "l1", camera: "Slow push-in (close-up)", movement: "স্থির, শুধু চোখ/ঠোঁটের হালকা কাঁপুনি", continuity: "একই মুখ/আলো/পোশাক, আগের shot-এর শেষ frame থেকে শুরু", sound: "Suspense swell, hard cut", secs: 5, need: "dialogue lip sound", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: true, transition: false, accountId: "", framing: "একজন শুরু থেকে পুরো frame-এ — কিনারায় কাটা নয়", faceAngle: FACE_34, expression: "Gu Chen shock-এ জমে, চোখে পানি আর অবিশ্বাস", bodyLanguage: "শরীর স্থির কিন্তু শক্ত নয়, শ্বাস আর চোখের হালকা নড়াচড়া স্বাভাবিক", reaction: "নীরব reaction-ই শেষ beat — সে কিছু বলতে গিয়েও থামে", endBeat: "Cliffhanger: সে কী করবে জানা যায় না, hard cut" },
   ],
 };
 
-/* Old saved projects (v5/v6 localStorage) must not break: fill new v7 fields. */
+/* Old saved projects (v5/v6/v7 localStorage) must not break: fill new v7/v8 fields.
+   The localStorage key stays leo-ai-studio-v5 so Mark's saved project survives. */
 function normalize(raw: any): Project {
   const base: Project = { ...SEED, ...(raw || {}) };
   base.chars = (base.chars || []).map((c: any) => ({ sheet: "", wardrobe: "", prop: "", voice: "", ref: "", locked: true, ...c }));
   base.locs = (base.locs || []).map((l: any) => ({ desc: "", light: "", locked: true, ...l }));
-  base.shots = (base.shots || []).map((x: any) => ({ transition: false, accountId: "", dialogueCN: "", dialogueBN: "", movement: MOVEMENT_DEFAULT, continuity: "", sound: "", need: "auto", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, ...x }));
+  base.shots = (base.shots || []).map((x: any) => ({
+    transition: false, accountId: "", dialogueCN: "", dialogueBN: "", movement: MOVEMENT_DEFAULT,
+    continuity: "", sound: "", need: "auto", modelOverride: "", firstFrame: "none", status: "draft",
+    take: 1, cliff: false,
+    framing: FRAMING_FULL, faceAngle: FACE_34, expression: EXPRESSION_DEFAULT,
+    bodyLanguage: BODY_DEFAULT, reaction: REACTION_DEFAULT, endBeat: END_BEAT_DEFAULT,
+    ...x,
+  }));
   base.accounts = Array.isArray(base.accounts) ? base.accounts : SEED.accounts;
   base.edit = { ...SEED.edit, ...(base.edit || {}) };
   base.prevSummary = base.prevSummary || ""; base.cliffhanger = base.cliffhanger || "";
@@ -102,7 +124,10 @@ function firstFramePrompt(p: Project, s: Shot) {
     `Location: ${loc ? `${loc.name} — ${loc.desc}. Light: ${loc.light}` : "—"}`,
     ...cs.map((c) => `Character ${c.name} (${c.role}): ${c.sheet}. Wardrobe: ${c.wardrobe}. Signature prop: ${c.prop}. Use reference: ${c.ref}`),
     `Opening moment of the shot: ${s.action}`,
-    `Framing: full body visible head-to-feet where walking starts, feet on the ground plane, natural stance. Camera: ${s.camera}.`,
+    `FRAMING LOCK: ${s.framing}. Every character is fully inside the frame from the very first frame — nobody is cut off at the left/right edge, nobody enters from outside the frame. Full body visible head-to-feet where walking starts, feet on the ground plane, with clear space around both people.`,
+    `FACE LOCK: ${s.faceAngle}. Faces are clearly visible in 3/4 view, never hidden, never only side profile. Expression at the start: ${s.expression}`,
+    `BODY LOCK: ${s.bodyLanguage}. Natural relaxed hands and posture, correct fingers.`,
+    `Camera: ${s.camera}.`,
     `Look: ${p.look}`,
     `Only these ${cs.length} character(s) in frame, East Asian faces for everyone including background. No extra characters, no text, no subtitles, no watermark.`,
   ].join("\n");
@@ -116,18 +141,23 @@ function videoPrompt(p: Project, s: Shot) {
     `LOCATION LOCK: ${loc ? `${loc.name} — ${loc.desc}. Light: ${loc.light}. Same room, same light direction for the whole shot.` : "—"}`,
     ...cs.map((c) => `CHARACTER LOCK ${c.name}: ${c.sheet}. Wardrobe (never changes): ${c.wardrobe}. Signature prop: ${c.prop}. Reference: ${c.ref}. Voice: ${c.voice}.`),
     `ACTION (one action only): ${s.action}`,
-    s.dialogueCN ? `DIALOGUE (Chinese Mandarin, lip-sync, clear): "${s.dialogueCN}"  [Bengali dub meaning: ${s.dialogueBN}]` : `No spoken dialogue this shot. ${s.dialogueBN}`,
+    `FRAMING LOCK: ${s.framing}. Both/all characters are fully inside the frame from the first second — nobody cut off at the edge, nobody walks in from outside the frame, clear space around each person the whole shot.`,
+    `FACE + EXPRESSION LOCK: ${s.faceAngle}. Faces stay clearly visible in 3/4 view (never only side profile, never turned away). Expression must visibly change during the shot: ${s.expression}. Eyes, brows and lips move naturally; no blank/stiff face.`,
+    `BODY / HANDS LOCK: ${s.bodyLanguage}. Relaxed natural posture, arms and hands move naturally with the action, correct fingers, no stiff mannequin standing.`,
+    s.dialogueCN ? `DIALOGUE (Chinese Mandarin, lip-sync, clear, spoken at the right moment after the action lands — not immediately at the start): "${s.dialogueCN}"  [Bengali dub meaning: ${s.dialogueBN}]` : `No spoken dialogue this shot. ${s.dialogueBN}`,
+    `REACTION LOCK: ${s.reaction}. Hold the other person's reaction clearly before cutting; do not cut away the instant the line ends.`,
     `MOVEMENT / WALKING LOCK (most important): slow natural human walking at a calm normal pace, feet firmly contacting the ground with realistic weight shift, knees bending naturally, arms swinging gently opposite the legs, head/torso stable, hair and clothes moving only slightly. Show the full approach continuously in one unbroken shot — start at a visible distance, walk step by step closer, only then reach the other person. Never appear suddenly in front of anyone. Shot movement note: ${s.movement}`,
     `COLLISION LOCK: if there is a bump, both walking paths are visible first, approach is gradual, only a gentle natural shoulder bump, one small step back, balance regained naturally, objects fall with normal gravity. Nobody is thrown or falls unrealistically.`,
-    `CAMERA (directed separately from the body): ${s.camera}. Smooth, matched to walking speed, no drift, no orbit unless written.`,
+    `CAMERA (directed separately from the body): ${s.camera}. Slow push-in toward an emotional close-up by the end of the shot; smooth, matched to walking speed, no drift, no orbit unless written, faces stay in frame during the push-in.`,
+    `END BEAT / HOOK: ${s.endBeat}. End on the reaction/hook moment, then cut — do not end on a flat empty moment.`,
     `CONTINUITY LOCK: ${s.continuity}. Same face/hair/wardrobe/light as previous and next shot; walking direction and pace stay consistent.`,
     `SOUND: ${s.sound}. Light music only under dialogue where needed, dialogue always clear. Footstep sounds match steps.`,
     `LOOK: ${p.look}`,
-    `NEGATIVE: no teleport, no sudden appearance, no jumping, no floating, no sliding feet, no fast-motion walking, no extra characters, no wardrobe change, no sudden location jump, no subtitles, no watermark, no logos, no distorted hands/objects.`,
+    `NEGATIVE: no teleport, no sudden appearance, no jumping, no floating, no sliding feet, no fast-motion walking, no character cut off at the frame edge, no entering from outside the frame, no side-profile-only faces, no blank/stiff expression, no stiff hands/body, no extra characters, no wardrobe change, no sudden location jump, no subtitles, no watermark, no logos, no distorted hands/objects.`,
   ].join("\n");
 }
 
-/* ---------------- QC: Mark's 10 quality gates ---------------- */
+/* ---------------- QC: Mark's 10 quality gates + 6 added gates (v8) ---------------- */
 type Issue = { level: "err" | "warn"; gate: number; msg: string };
 const GATE_TITLES = [
   "১ · গল্পের মিল + cliffhanger", "২ · চরিত্র lock (মুখ/চুল/পোশাক/কণ্ঠ)",
@@ -135,6 +165,9 @@ const GATE_TITLES = [
   "৫ · হাঁটা/চলাচল lock", "৬ · সংলাপ + কণ্ঠ + lip-sync",
   "৭ · জায়গা/আলো/পোশাক + যাওয়া দেখানো", "৮ · Edit / music / sound",
   "৯ · QC + শুধু ভুল shot redo", "১০ · Credit পরিকল্পনা",
+  "১১ · শুরু থেকে পুরো frame-এ (কিনারায় কাটা নয়)", "১২ · মুখ 3/4 angle + expression বদল",
+  "১৩ · স্বাভাবিক হাত/শরীর (শক্ত নয়)", "১৪ · Camera push-in → emotional close-up",
+  "১৫ · সংলাপের সময় + পরে reaction", "১৬ · শেষে hook / cliffhanger",
 ];
 function qc(p: Project): Issue[] {
   const out: Issue[] = [];
@@ -215,9 +248,48 @@ function qc(p: Project): Issue[] {
     if (!s.sound.trim()) add("warn", 8, `${n}: sound/music লেখা নেই — দরকারি শব্দ বসাও।`);
     // Gate 9 redo state
     if (s.status === "redo") add("warn", 9, `${n}: redo বাকি (take ${s.take}) — শুধু এই shot আবার বানাও, পুরো ভিডিও নয়।`);
+    // Gate 11 framing: fully in frame from the start, never cut at the edge
+    if (!s.framing || !s.framing.trim()) add("err", 11, `${n}: framing ঠিক করা নেই — দুজন শুরু থেকেই পুরো frame-এ থাকবে কিনা লেখো।`);
+    else if (/কিনারা|edge|বাইরে থেকে|ঢুকবে|enter/i.test(s.framing) && !/কাটা নয়|পুরো frame/i.test(s.framing))
+      add("err", 11, `${n}: framing-এ কিনারায় কাটা/বাইরে থেকে ঢোকা আছে — শুরু থেকেই সবাই পুরো frame-এ।`);
+    else if (s.chars.length > 1 && /একজন/.test(s.framing))
+      add("warn", 11, `${n}: shot-এ ${s.chars.length} জন আছে কিন্তু framing-এ "একজন" — দুজনই পুরো frame-এ রাখো।`);
+    else if (/Close-up শুরু/i.test(s.framing) && !/reaction|close/i.test(s.title + s.action))
+      add("warn", 11, `${n}: close-up দিয়ে শুরু শুধু reaction shot-এ — নাহলে পুরো frame থেকে শুরু করো।`);
+    // Gate 12 face 3/4 + expression change
+    if (!s.faceAngle || !s.faceAngle.trim()) add("err", 12, `${n}: মুখের angle ঠিক করা নেই — 3/4 angle-এ মুখ পরিষ্কার দেখাতে হবে।`);
+    else if (/Side profile/i.test(s.faceAngle)) add("warn", 12, `${n}: side profile বাছা — মুখ পরিষ্কার বোঝা যাবে না, 3/4 angle রাখো (সত্যিই দরকার হলেই side)।`);
+    if (!s.expression || s.expression.trim().length < 12) add("err", 12, `${n}: expression বদল লেখা নেই — শুরুতে কেমন মুখ, পরে কেমন বদলাবে লেখো।`);
+    else if (/একই মুখ|expression নেই|blank|স্থির মুখ/i.test(s.expression)) add("warn", 12, `${n}: expression বদল নেই মনে হচ্ছে — চোখ/ঠোঁট/ভ্রুতে পরিষ্কার বদল রাখো।`);
+    // Gate 13 natural hands/body
+    if (!s.bodyLanguage || s.bodyLanguage.trim().length < 12) add("err", 13, `${n}: হাত/শরীরের নির্দেশ নেই — স্বাভাবিক হাত, শক্ত হয়ে দাঁড়ানো নয়, লেখো।`);
+    else if (/শক্ত হয়ে|stiff|mannequin|নড়বে না/i.test(s.bodyLanguage) && !/শক্ত নয়|স্বাভাবিক/i.test(s.bodyLanguage))
+      add("err", 13, `${n}: হাত/শরীর শক্ত রাখার কথা আছে — স্বাভাবিক নড়াচড়া রাখো।`);
+    // Gate 14 camera push-in to emotional close-up
+    const emotional = !!s.dialogueCN.trim() || s.cliff || /shock|কাঁদ|চমক|reaction|close/i.test(s.title + s.action + s.expression);
+    if (!/push-in|close-up/i.test(s.camera)) {
+      if (emotional) add("err", 14, `${n}: সংলাপ/emotion shot কিন্তু camera-তে push-in close-up নেই — ধীরে কাছে গিয়ে emotional close-up করো।`);
+      else add("warn", 14, `${n}: camera-তে push-in নেই — shot-এর শেষে ধীরে কাছে যাওয়া রাখো।`);
+    }
+    // Gate 15 dialogue timing + reaction after
+    if (s.dialogueCN.trim()) {
+      if (!s.reaction || s.reaction.trim().length < 12) add("err", 15, `${n}: সংলাপ আছে কিন্তু পরে অন্য জনের reaction লেখা নেই।`);
+      else if (!/reaction|মুখ|চোখ|থমক|কাঁদ|অবাক|shock/i.test(s.reaction)) add("warn", 15, `${n}: reaction-এ মুখের বদল পরিষ্কার লেখা নেই।`);
+      if (/সাথে সাথে বলে|শুরুতেই বলে|immediately says/i.test(s.action)) add("warn", 15, `${n}: সংলাপ শুরুতেই — আগে action/কাছে-আসা, ঠিক মুহূর্তে সংলাপ, তারপর reaction।`);
+    } else if (!s.reaction || s.reaction.trim().length < 8) {
+      add("warn", 15, `${n}: সংলাপ নেই, তবু শেষের reaction/beat লেখা নেই।`);
+    }
+    // Gate 16 hook/cliffhanger ending
+    if (!s.endBeat || s.endBeat.trim().length < 10) add("err", 16, `${n}: শেষের hook/beat লেখা নেই — শেষ মুহূর্তে প্রশ্ন রেখে cut করো।`);
+    else if (s.cliff && !/cliffhanger|hook|প্রশ্ন|cut|অমীমাংসিত/i.test(s.endBeat))
+      add("warn", 16, `${n}: cliffhanger tick আছে কিন্তু end beat-এ hook/প্রশ্ন পরিষ্কার নয়।`);
   });
   const last = p.shots[p.shots.length - 1];
-  if (last && !last.cliff) add("warn", 1, "শেষ shot-এ cliffhanger tick নেই — নতুন তথ্য + অমীমাংসিত প্রশ্নে cut করো।");
+  if (last && !last.cliff) {
+    add("warn", 1, "শেষ shot-এ cliffhanger tick নেই — নতুন তথ্য + অমীমাংসিত প্রশ্নে cut করো।");
+    add("err", 16, "শেষ shot-এ hook/cliffhanger নেই — episode শেষ হবে অমীমাংসিত প্রশ্নে, flat শেষ নয়।");
+  }
+  if (!p.cliffhanger.trim()) add("warn", 16, "Project cliffhanger লেখা নেই — শেষে কোন প্রশ্নটা থেকে যাবে লেখো।");
   if (p.shots.length === 0) add("err", 3, "Storyboard খালি — brief থেকে shot ভাগ করো।");
   return out;
 }
@@ -271,12 +343,12 @@ export default function Page() {
       chars: p.chars.map((c) => c.id), locId: p.locs[0]?.id || "", camera: CAMERAS[i % 3],
       movement: MOVEMENT_DEFAULT, continuity: "একই মুখ/পোশাক/আলো/ঘর, আগের shot-এর শেষ থেকে শুরু",
       sound: "Light music under dialogue, scene sounds where needed", secs: 8, need: "auto",
-      modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: i === beats.length - 1, transition: false, accountId: p.accounts[0]?.id || "",
+      modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: i === beats.length - 1, transition: false, accountId: p.accounts[0]?.id || "", framing: FRAMING_FULL, faceAngle: FACE_34, expression: EXPRESSION_DEFAULT, bodyLanguage: BODY_DEFAULT, reaction: REACTION_DEFAULT, endBeat: i === beats.length - 1 ? "Cliffhanger: " + (p.cliffhanger || END_BEAT_DEFAULT) : END_BEAT_DEFAULT,
     }));
     up({ shots }); setTab(TABS[2]);
   }
   function addShot() {
-    up({ shots: [...p.shots, { id: uid(), title: "নতুন shot", action: "", dialogueCN: "", dialogueBN: "", chars: p.chars[0] ? [p.chars[0].id] : [], locId: p.locs[0]?.id || "", camera: CAMERAS[0], movement: MOVEMENT_DEFAULT, continuity: "একই মুখ/পোশাক/আলো/ঘর", sound: "", secs: 8, need: "auto", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "" }] });
+    up({ shots: [...p.shots, { id: uid(), title: "নতুন shot", action: "", dialogueCN: "", dialogueBN: "", chars: p.chars[0] ? [p.chars[0].id] : [], locId: p.locs[0]?.id || "", camera: CAMERAS[0], movement: MOVEMENT_DEFAULT, continuity: "একই মুখ/পোশাক/আলো/ঘর", sound: "", secs: 8, need: "auto", modelOverride: "", firstFrame: "none", status: "draft", take: 1, cliff: false, transition: false, accountId: "", framing: FRAMING_FULL, faceAngle: FACE_34, expression: EXPRESSION_DEFAULT, bodyLanguage: BODY_DEFAULT, reaction: REACTION_DEFAULT, endBeat: END_BEAT_DEFAULT }] });
   }
   function moveShot(id: string, dir: number) {
     const i = p.shots.findIndex((s) => s.id === id), j = i + dir;
@@ -286,7 +358,7 @@ export default function Page() {
   function exportJSON() {
     const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "leo-ai-studio-v7-project.json"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "leo-ai-studio-v8-project.json"; a.click(); URL.revokeObjectURL(a.href);
   }
   function importJSON(f: File) {
     f.text().then((t) => { try { setP(normalize(JSON.parse(t))); } catch {} });
@@ -294,7 +366,7 @@ export default function Page() {
 
   return (
     <div>
-      <div className="announce">Leo AI Studio v7 · ১০টা quality gate · Brief → Memory → Storyboard → First Frame → QC</div>
+      <div className="announce">Leo AI Studio v8 · ১০+৬ = ১৬টা quality gate · Brief → Memory → Storyboard → First Frame → QC</div>
       <header>
         <div><div className="logo">Leo <b>AI Studio</b></div><div className="sub">Byte Dynamics · AI film &amp; short-drama production agent</div></div>
         <div className="header-actions">
@@ -408,7 +480,7 @@ export default function Page() {
         {tab === TABS[2] && (
           <div>
             <h2>৩ · Storyboard — প্রতি shot আলাদা, আগে first frame approve</h2>
-            <p><small>নিয়ম: এক shot-এ একটাই action। প্রথম ছবি (first frame) approve না হলে video বানিও না। খারাপ হলে শুধু ওই shot redo — পুরো ভিডিও নয়।</small></p>
+            <p><small>নিয়ম: এক shot-এ একটাই action, দুজন শুরু থেকেই পুরো frame-এ, মুখ 3/4 angle-এ, expression বদলাবে, হাত-শরীর স্বাভাবিক, camera push-in close-up, সংলাপের পর reaction, শেষে hook। প্রথম ছবি (first frame) approve না হলে video বানিও না। খারাপ হলে শুধু ওই shot redo — পুরো ভিডিও নয়।</small></p>
             {p.shots.map((s, i) => {
               const m = modelFor(s);
               return (
@@ -448,6 +520,22 @@ export default function Page() {
                     <div><label>Continuity lock</label><input value={s.continuity} onChange={(e) => upShot(s.id, { continuity: e.target.value })} /></div>
                     <div><label>Sound / music</label><input value={s.sound} onChange={(e) => upShot(s.id, { sound: e.target.value })} /></div>
                   </div>
+                  <p><strong>নতুন শর্ত (gate ১১–১৬):</strong> <small>পুরো frame · মুখ 3/4 · expression · স্বাভাবিক হাত/শরীর · push-in close-up · reaction · hook শেষ</small></p>
+                  <div className="row">
+                    <div><label>১১ · Framing (শুরু থেকে পুরো frame-এ)</label>
+                      <select value={s.framing} onChange={(e) => upShot(s.id, { framing: e.target.value })}>{FRAMINGS.map((f) => <option key={f}>{f}</option>)}</select></div>
+                    <div><label>১২ · মুখের angle</label>
+                      <select value={s.faceAngle} onChange={(e) => upShot(s.id, { faceAngle: e.target.value })}>{FACE_ANGLES.map((f) => <option key={f}>{f}</option>)}</select></div>
+                  </div>
+                  <div className="row">
+                    <div><label>১২ · Expression বদল (শুরু → পরে)</label><input value={s.expression} onChange={(e) => upShot(s.id, { expression: e.target.value })} /></div>
+                    <div><label>১৩ · হাত/শরীর (স্বাভাবিক, শক্ত নয়)</label><input value={s.bodyLanguage} onChange={(e) => upShot(s.id, { bodyLanguage: e.target.value })} /></div>
+                  </div>
+                  <div className="row">
+                    <div><label>১৫ · সংলাপের পর অন্য জনের reaction</label><input value={s.reaction} onChange={(e) => upShot(s.id, { reaction: e.target.value })} /></div>
+                    <div><label>১৬ · শেষের hook / cliffhanger beat</label><input value={s.endBeat} onChange={(e) => upShot(s.id, { endBeat: e.target.value })} /></div>
+                  </div>
+                  <p><small>১৪ · Camera preset-এ push-in close-up রাখো (উপরে Camera) — সংলাপ/emotion shot-এ না থাকলে QC আটকাবে।</small></p>
                   <div className="row">
                     <div><label>Model need (routing)</label><select value={s.need} onChange={(e) => upShot(s.id, { need: e.target.value, modelOverride: "" })}>{NEEDS.map((n) => <option key={n.v} value={n.v}>{n.t}</option>)}</select></div>
                     <div><label>নিজে model বাছো (খালি = auto)</label><select value={s.modelOverride} onChange={(e) => upShot(s.id, { modelOverride: e.target.value })}><option value="">Auto → {routeModel(s.need).name}</option>{VIDEO_MODELS.map((mm) => <option key={mm.name}>{mm.name}</option>)}</select></div>
@@ -527,7 +615,7 @@ export default function Page() {
         {tab === TABS[4] && (
           <div className="card">
             <h2>৫ · QC / Final Checks — score {qcScore}%</h2>
-            <h3>Mark-এর ১০টা quality gate</h3>
+            <h3>Mark-এর ১৬টা quality gate (১০ + নতুন ৬)</h3>
             {gates.map((g) => (
               <div className="row" key={g.n} style={{ justifyContent: "space-between" }}>
                 <span>{g.title}</span>
@@ -547,7 +635,7 @@ export default function Page() {
                 </div>) : null)}
               <hr style={{ borderColor: "rgba(255,255,255,.1)" }} />
             </>}
-            <p><small>চোখে check: পা পিছলাচ্ছে কিনা, পা ক্রস করছে কিনা, হাত ঠিক আছে কিনা, পোশাক বদলাচ্ছে কিনা, মুখ একই আছে কিনা, আলোর দিক একই কিনা। খারাপ হলে শুধু ওই shot redo, brief একটু বদলে (ধীরে হাঁটা / চওড়া frame)।</small></p>
+            <p><small>চোখে check: দুজন পুরো frame-এ আছে কিনা (কিনারায় কাটা নয়), মুখ 3/4 angle-এ পরিষ্কার কিনা, expression বদলাচ্ছে কিনা, হাত-শরীর স্বাভাবিক কিনা, push-in close-up হচ্ছে কিনা, সংলাপের পর reaction আছে কিনা, শেষে hook আছে কিনা, পা পিছলাচ্ছে কিনা, পোশাক/মুখ/আলো একই আছে কিনা। খারাপ হলে শুধু ওই shot redo, brief একটু বদলে (ধীরে হাঁটা / চওড়া frame)।</small></p>
           </div>
         )}
 
@@ -596,12 +684,12 @@ export default function Page() {
 
       <footer>
         <div className="footgrid">
-          <div><h4>Leo AI Studio v7</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
+          <div><h4>Leo AI Studio v8</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
           <div><h4>Workflow</h4><p>Brief<br />Production Memory<br />Storyboard<br />First Frame<br />Model Routing<br />QC</p></div>
           <div><h4>Models</h4><p>{VIDEO_MODELS.length} video · {IMAGE_MODELS.length} image · {AUDIO_MODELS.length} audio</p></div>
           <div><h4>Language</h4><p>Chinese first<br />Bengali dub<br />Hindi পরে</p></div>
         </div>
-        <p>Leo AI Studio v7 · {p.shots.length} shots · QC {qcScore}%</p>
+        <p>Leo AI Studio v8 · {p.shots.length} shots · QC {qcScore}%</p>
       </footer>
 
       <div className="sticky-prompt">

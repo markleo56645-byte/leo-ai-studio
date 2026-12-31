@@ -1,4 +1,4 @@
-/* Leo AI Studio v7 — quality gates + mobile overflow fix.
+/* Leo AI Studio v8 — 16 quality gates + mobile overflow fix.
    Rules: page never scrolls sideways. Everything fits phone width,
    long words/options wrap or shrink, no fixed minimum wider than screen. */
 *{box-sizing:border-box}

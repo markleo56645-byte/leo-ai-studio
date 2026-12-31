@@ -1,18 +1,26 @@
-# Leo AI Studio v7
+# Leo AI Studio v8
 
 AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
 own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-v7 enforces Mark's 10 quality gates for real, not just as text: story continuity +
+v8 enforces Mark's 10 quality gates plus 6 added gates (after the 10-condition test
+clip still was not exactly right) for real, not just as text: story continuity +
 cliffhanger + LEO-check gate (ChatGPT writes story/dialogue/master prompt, LEO
 checks/fixes before any generate), character lock, one-action-per-clip prompt checks,
 first-frame approve gate (video prompt copy/view stays locked until approved),
 movement/walking lock, short dialogue + per-character voice + lip-sync routing,
 location/light/wardrobe continuity with transition shots, edit/music/sound checklist,
 QC dashboard with per-gate status and redo-only-the-faulty-shot, and a credit planner
-(accounts, per-shot cost, shortfall warning before starting). Mobile overflow stays
-fixed (verified 360px, no horizontal scroll, all 6 tabs). Saved projects keep the
-v5 localStorage key; old projects are migrated with defaults for new v7 fields.
+(accounts, per-shot cost, shortfall warning before starting). The 6 added gates
+(11–16): everyone fully in frame from the start (never cut at the edge), clear 3/4
+face angle + visible expression change, natural hands/body (never stiff), camera
+push-in to an emotional close-up, dialogue at the right moment with the other
+person's reaction after it, and a hook/cliffhanger ending. Each shot has editable
+framing/face-angle/expression/body/reaction/end-beat fields; the prompt builder
+auto-adds these locks to first-frame and video prompts, and QC warns/blocks when
+they are missing or wrong. Mobile overflow stays fixed (verified 360px, no
+horizontal scroll, all 6 tabs). Saved projects keep the v5 localStorage key; old
+projects are migrated with defaults for new v7/v8 fields.
 
 v5 was a from-scratch rebuild following the Frameo/Manto method. Mark rejected v4's video
 quality (walking/collision looked wrong), so v5 rebuilds the whole workflow around
@@ -28,7 +36,9 @@ production discipline instead of a single prompt.
    separate room and heroine's separate room.
 3. **Storyboard + First Frame** — one action per shot; only the characters ticked for a
    shot enter its prompt; camera preset directed separately from the body; movement/
-   walking lock, continuity lock, sound, seconds, cliffhanger flag. **First frame must
+   walking lock, continuity lock, sound, seconds, cliffhanger flag, plus v8 fields:
+   framing, face angle, expression change, natural hands/body, reaction after
+   dialogue, hook/cliffhanger end beat. **First frame must
    be approved before video** (copy first-frame prompt → generate still → approve/redo).
    Then copy the video prompt (character/location/continuity/movement/collision locks +
    negative list), mark generated, **approve shot or redo only that shot** (take counter).
@@ -38,7 +48,10 @@ production discipline instead of a single prompt.
 5. **QC / Final Checks** — auto score: missing brief/hook/dialogue locks, first frame not
    approved, walking without slow/natural note, sudden/jump/collision without approach,
    needless running, mother+daughter same room, sudden location jump without transition,
-   shot >10s, missing cliffhanger, reference/voice missing, locks off.
+   shot >10s, missing cliffhanger, reference/voice missing, locks off, plus gates
+   11–16: edge-cut framing, side-profile-only face, missing expression change,
+   stiff/missing hands-body direction, dialogue/emotion shot without push-in
+   close-up, dialogue without a following reaction, missing hook/cliffhanger end.
 6. **Timeline & Export** — clips in order with status, total seconds/credits, copy all
    prompts, JSON export/import. Project auto-saves in localStorage (`leo-ai-studio-v5`).
 
@@ -50,7 +63,7 @@ be tested immediately.
 npm install && npm run build && npm start
 ```
 Render: `render.yaml` included (free Node web service, auto-deploy on commit).
-`/api/health` → `{ ok, version: "7.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
+`/api/health` → `{ ok, version: "8.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
 
 ## Honest limits
 Like Frameo/Manto, Leo AI Studio is the production **agent layer**: it plans, remembers,
