@@ -1,4 +1,4 @@
-import { ALL_MODELS } from "@/lib/models";
+import { ALL_MODELS, VIDEO_MODELS, IMAGE_MODELS, AUDIO_MODELS } from "@/lib/models";
 export function GET() {
-  return Response.json({ ok: true, app: "Leo AI Studio", version: "8.0.0", models: ALL_MODELS.length, video: 13, image: 11, audio: 3 });
+  return Response.json({ ok: true, app: "Leo AI Studio", version: "9.0.0", models: ALL_MODELS.length, video: VIDEO_MODELS.length, image: IMAGE_MODELS.length, audio: AUDIO_MODELS.length });
 }

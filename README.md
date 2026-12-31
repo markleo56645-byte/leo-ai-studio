@@ -1,9 +1,9 @@
-# Leo AI Studio v8
+# Leo AI Studio v9
 
 AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
 own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-v8 enforces Mark's 10 quality gates plus 6 added gates (after the 10-condition test
+v9 adds VidoGrid (https://vidogrid.ai) as the free dialogue generator Mark's test picked: Veo 3.1 Lite free, 5 free videos/day, 8s · 720p · 9:16 · 0 credits, with a Model Routing card/link, a "Dialogue — VidoGrid ফ্রি" auto-route need, and credit-planner free accounting (used/remaining today, QC blocks over-assigning past 5/day and warns on VidoGrid shots over 8s). Infinall was not added (maintenance/paid in the test). v8 enforces Mark's 10 quality gates plus 6 added gates (after the 10-condition test
 clip still was not exactly right) for real, not just as text: story continuity +
 cliffhanger + LEO-check gate (ChatGPT writes story/dialogue/master prompt, LEO
 checks/fixes before any generate), character lock, one-action-per-clip prompt checks,
@@ -42,9 +42,9 @@ production discipline instead of a single prompt.
    be approved before video** (copy first-frame prompt → generate still → approve/redo).
    Then copy the video prompt (character/location/continuity/movement/collision locks +
    negative list), mark generated, **approve shot or redo only that shot** (take counter).
-4. **Model Routing** — auto route per shot need (dialogue→Kling 4, motion→Seedance 2.5,
+4. **Model Routing** — VidoGrid free card (vidogrid.ai, Veo 3.1 Lite, 5/day, 8s/720p/9:16, 0 credits); auto route per shot need (dialogue-free→VidoGrid, dialogue→Kling 4, motion→Seedance 2.5,
    draft→Seedance Mini, edit→Wan 3.0, 4K→Seedance 2.0, animation→Happy Horse) with
-   manual override and credit estimate. 13 video + 11 image + 3 audio models listed.
+   manual override and credit estimate. 14 video + 11 image + 3 audio models listed.
 5. **QC / Final Checks** — auto score: missing brief/hook/dialogue locks, first frame not
    approved, walking without slow/natural note, sudden/jump/collision without approach,
    needless running, mother+daughter same room, sudden location jump without transition,
@@ -63,11 +63,11 @@ be tested immediately.
 npm install && npm run build && npm start
 ```
 Render: `render.yaml` included (free Node web service, auto-deploy on commit).
-`/api/health` → `{ ok, version: "8.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
+`/api/health` → `{ ok, version: "9.0.0", models: 28, video: 14, image: 11, audio: 3 }`.
 
 ## Honest limits
 Like Frameo/Manto, Leo AI Studio is the production **agent layer**: it plans, remembers,
 writes prompts, routes models and QCs. It does not itself generate video — external
-models (Seedance/Kling/Wan/Google Flow…) do. No API keys are wired yet, so prompts are
+models (VidoGrid/Seedance/Kling/Wan/Google Flow…) do. VidoGrid free limits can change — check the site before generating. No API keys are wired yet, so prompts are
 copied into the model; wiring APIs needs Mark's approval for accounts/keys/money.
 Model names/prices must be re-verified before paying any provider.

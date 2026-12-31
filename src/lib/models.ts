@@ -1,6 +1,7 @@
-export type Model = { name: string; kind: "video" | "image" | "audio"; bestFor: string; length?: string; sound?: string; creditsPerSec?: number };
+export type Model = { name: string; kind: "video" | "image" | "audio"; bestFor: string; length?: string; sound?: string; creditsPerSec?: number; site?: string; freeNote?: string };
 
 export const VIDEO_MODELS: Model[] = [
+  { name: "VidoGrid — Veo 3.1 Lite (ফ্রি)", kind: "video", bestFor: "Dialogue clip ফ্রিতে — Mark-এর টেস্টে জিতেছে, Veo 3.1 Lite, native sound", length: "8s · 720p · 9:16", sound: "Native", creditsPerSec: 0, site: "https://vidogrid.ai", freeNote: "দিনে ৫টা ফ্রি ভিডিও · 8s · 720p · 9:16 · 0 credit" },
   { name: "Seedance 2.5", kind: "video", bestFor: "Multi-shot scenes, long takes, characters that hold (default)", length: "4–30s", sound: "Optional", creditsPerSec: 28 },
   { name: "Seedance 2.0", kind: "video", bestFor: "High quality, 4K", length: "4–15s", sound: "Optional", creditsPerSec: 19 },
   { name: "Seedance 2.0 Fast", kind: "video", bestFor: "Quick drafts", length: "4–15s", sound: "Optional", creditsPerSec: 15 },
@@ -41,10 +42,11 @@ export const ALL_MODELS = [...VIDEO_MODELS, ...IMAGE_MODELS, ...AUDIO_MODELS];
 /** Model router: pick model by shot need, like Frameo/Manto Pro mode. */
 export function routeModel(need: string): Model {
   const n = need.toLowerCase();
-  if (n.includes("dialogue") || n.includes("sound") || n.includes("lip")) return VIDEO_MODELS[4]; // Kling 4
-  if (n.includes("edit") || n.includes("extend")) return VIDEO_MODELS[5]; // Wan 3.0
-  if (n.includes("draft") || n.includes("test") || n.includes("preview")) return VIDEO_MODELS[3]; // Mini
-  if (n.includes("animation") || n.includes("cartoon")) return VIDEO_MODELS[10]; // Happy Horse
-  if (n.includes("4k")) return VIDEO_MODELS[1];
-  return VIDEO_MODELS[0]; // Seedance 2.5 default
+  if (n.includes("vidogrid") || n.includes("free")) return VIDEO_MODELS[0]; // VidoGrid Veo 3.1 Lite free
+  if (n.includes("dialogue") || n.includes("sound") || n.includes("lip")) return VIDEO_MODELS[5]; // Kling 4
+  if (n.includes("edit") || n.includes("extend")) return VIDEO_MODELS[6]; // Wan 3.0
+  if (n.includes("draft") || n.includes("test") || n.includes("preview")) return VIDEO_MODELS[4]; // Mini
+  if (n.includes("animation") || n.includes("cartoon")) return VIDEO_MODELS[11]; // Happy Horse
+  if (n.includes("4k")) return VIDEO_MODELS[2];
+  return VIDEO_MODELS[1]; // Seedance 2.5 default
 }
