@@ -1,9 +1,15 @@
-# Leo AI Studio v5
+# Leo AI Studio v6
 
 AI Film & Short Drama Production System by Byte Dynamics — built **outside Muse** as its
 own Next.js website, for Chinese/Korean-style short dramas. Live: https://leo-ai-studio.onrender.com
 
-v5 is a from-scratch rebuild following the Frameo/Manto method. Mark rejected v4's video
+v6 fixes mobile overflow (screen moved side to side, content cut on phone):
+viewport meta, no horizontal page scroll, long select options/badges shrink and wrap,
+routing table scrolls inside its own box, filmstrip/timeline become grids on phone,
+smaller logo/text and stacked full-width form rows on small screens. Saved projects
+keep the v5 localStorage key so nothing is lost.
+
+v5 was a from-scratch rebuild following the Frameo/Manto method. Mark rejected v4's video
 quality (walking/collision looked wrong), so v5 rebuilds the whole workflow around
 production discipline instead of a single prompt.
 
@@ -39,7 +45,7 @@ be tested immediately.
 npm install && npm run build && npm start
 ```
 Render: `render.yaml` included (free Node web service, auto-deploy on commit).
-`/api/health` → `{ ok, version: "5.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
+`/api/health` → `{ ok, version: "6.0.0", models: 27, video: 13, image: 11, audio: 3 }`.
 
 ## Honest limits
 Like Frameo/Manto, Leo AI Studio is the production **agent layer**: it plans, remembers,

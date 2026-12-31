@@ -1,5 +1,5 @@
 "use client";
-/* Leo AI Studio v5 — rebuilt from scratch following the Frameo/Manto method:
+/* Leo AI Studio v6 — mobile overflow fixed, rebuilt from scratch following the Frameo/Manto method:
    Brief → Production Memory → Storyboard → First Frame approve → Model Routing
    → Generate (external model) → Shot approve/redo → QC / Final Checks.
    Honest limit: like Frameo/Manto, this studio is the production agent layer.
@@ -198,7 +198,7 @@ export default function Page() {
   function exportJSON() {
     const blob = new Blob([JSON.stringify(p, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = "leo-ai-studio-v5-project.json"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "leo-ai-studio-v6-project.json"; a.click(); URL.revokeObjectURL(a.href);
   }
   function importJSON(f: File) {
     f.text().then((t) => { try { setP({ ...SEED, ...JSON.parse(t) }); } catch {} });
@@ -206,10 +206,10 @@ export default function Page() {
 
   return (
     <div>
-      <div className="announce">Leo AI Studio v5 — নতুন করে সাজানো: Brief → Memory → Storyboard → First Frame → Model → Shot → QC</div>
+      <div className="announce">Leo AI Studio v6 · Brief → Memory → Storyboard → First Frame → QC</div>
       <header>
         <div><div className="logo">Leo <b>AI Studio</b></div><div className="sub">Byte Dynamics · AI film &amp; short-drama production agent</div></div>
-        <div className="row" style={{ flex: "none" }}>
+        <div className="header-actions">
           <span className="badge">QC {qcScore}%</span><span className="badge">{approved}/{p.shots.length} shot approved</span>
           <a href="#studio"><button className="pill btn-primary">Studio খোলো</button></a>
         </div>
@@ -326,7 +326,7 @@ export default function Page() {
                     <div><label>Bengali meaning / dub line</label><input value={s.dialogueBN} onChange={(e) => upShot(s.id, { dialogueBN: e.target.value })} /></div>
                   </div>
                   <label>এই shot-এ কারা আছে (শুধু এরাই prompt-এ যাবে)</label>
-                  <div className="row">
+                  <div className="row check-row">
                     {p.chars.map((c) => (
                       <label key={c.id} style={{ flex: "none" }}>
                         <input type="checkbox" style={{ width: "auto" }} checked={s.chars.includes(c.id)}
@@ -376,10 +376,10 @@ export default function Page() {
           <div>
             <h2>৪ · Model Routing — shot অনুযায়ী সেরা model</h2>
             <div className="card">
-              <table><thead><tr><th>Shot</th><th>Need</th><th>Routed model</th><th>কেন</th><th>Credits</th></tr></thead>
+              <div className="table-wrap"><table><thead><tr><th>Shot</th><th>Need</th><th>Routed model</th><th>কেন</th><th>Credits</th></tr></thead>
                 <tbody>{p.shots.map((s, i) => { const m = modelFor(s); return (
                   <tr key={s.id}><td>{i + 1}. {s.title}</td><td>{NEEDS.find((n) => n.v === s.need)?.t || s.need}</td><td><strong>{m.name}</strong>{s.modelOverride ? " (নিজে বাছা)" : " (auto)"}</td><td>{m.bestFor}</td><td>~{s.secs * (m.creditsPerSec || 0)}</td></tr>); })}
-                </tbody></table>
+                </tbody></table></div>
               <p><small>মোট আনুমানিক {credits} credits · {totalSecs}s। Draft আগে সস্তা model-এ, approve হলে hero take ভালো model-এ। Google Flow দিয়ে বানালে 8s = 10 credits।</small></p>
             </div>
             <div className="grid3">
@@ -438,12 +438,12 @@ export default function Page() {
 
       <footer>
         <div className="footgrid">
-          <div><h4>Leo AI Studio v5</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
+          <div><h4>Leo AI Studio v6</h4><p>Byte Dynamics<br />Outside Muse — নিজের website</p></div>
           <div><h4>Workflow</h4><p>Brief<br />Production Memory<br />Storyboard<br />First Frame<br />Model Routing<br />QC</p></div>
           <div><h4>Models</h4><p>{VIDEO_MODELS.length} video · {IMAGE_MODELS.length} image · {AUDIO_MODELS.length} audio</p></div>
           <div><h4>Language</h4><p>Chinese first<br />Bengali dub<br />Hindi পরে</p></div>
         </div>
-        <p>Leo AI Studio v5 · {p.shots.length} shots · QC {qcScore}%</p>
+        <p>Leo AI Studio v6 · {p.shots.length} shots · QC {qcScore}%</p>
       </footer>
 
       <div className="sticky-prompt">
